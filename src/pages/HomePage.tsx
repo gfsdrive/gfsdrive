@@ -528,13 +528,13 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
             <div
               className={`order-1 ${
                 block.textFirstOnDesktop ? 'lg:order-2' : 'lg:order-1'
-              } aspect-[4/3] lg:aspect-auto lg:min-h-[420px] bg-[var(--midnight)]`}
+              } relative aspect-[4/3] lg:aspect-auto lg:min-h-[420px] bg-[var(--midnight)]`}
             >
               <ClipRevealImage
                 src={block.asset.src}
                 alt={t(block.asset.altKey)}
                 fallbackLabel={t(block.asset.fallbackKey)}
-                containerClassName="w-full h-full"
+                containerClassName="absolute inset-0"
                 className="w-full h-full object-cover"
               />
             </div>

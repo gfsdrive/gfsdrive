@@ -610,11 +610,12 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
                   key={srv.id}
                   className="group w-[82vw] sm:w-[46vw] lg:w-auto shrink-0 snap-start bg-[#14191F] border border-[var(--titanium)]/35 hover:border-[var(--champagne)] rounded-[6px] overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-20px_rgba(194,164,114,0.35)]"
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-[var(--midnight)]">
+                  <div className="relative aspect-[16/10] overflow-hidden bg-[var(--midnight)]">
                     <img
                       src={`/servicos/${srv.id}.jpg`}
                       alt={t(`services.items.${srv.id}.nome`)}
                       loading="lazy"
+                      style={{ objectPosition: srv.id === 'compromisso' ? 'center bottom' : 'center 40%' }}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#14191F] via-transparent to-transparent" />

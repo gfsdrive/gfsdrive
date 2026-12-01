@@ -528,15 +528,12 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
             <div
               className={`order-1 ${
                 block.textFirstOnDesktop ? 'lg:order-2' : 'lg:order-1'
-              } relative aspect-[4/3] lg:aspect-auto lg:min-h-[420px] bg-[var(--midnight)]`}
+              } relative aspect-[4/3] lg:aspect-auto lg:min-h-[420px] bg-[var(--midnight)] bg-cover bg-center overflow-hidden`}
+              style={{ backgroundImage: `url(${block.asset.src})` }}
+              role="img"
+              aria-label={t(block.asset.altKey)}
             >
-              <ClipRevealImage
-                src={block.asset.src}
-                alt={t(block.asset.altKey)}
-                fallbackLabel={t(block.asset.fallbackKey)}
-                containerClassName="absolute inset-0"
-                className="w-full h-full object-cover"
-              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
             </div>
 
             <div
@@ -585,8 +582,8 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <Reveal>
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-              <div className="space-y-3 max-w-2xl">
+            <div className="flex flex-col items-center text-center gap-4 max-w-3xl mx-auto">
+              <div className="space-y-3">
                 <span className="eyebrow text-[var(--champagne)] block">
                   {t('services.eyebrow')}
                 </span>
@@ -601,24 +598,43 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
             </div>
           </Reveal>
 
-          {/* Horizontal snap carousel no mobile (mostra pedaço do próximo card); 5 colunas no desktop */}
-          <div className="flex lg:grid lg:grid-cols-3 gap-5 lg:gap-7 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-3 lg:pb-0 -mx-4 px-4 lg:mx-0 lg:px-0">
-            {SERVICOS.map((srv) => {
+          <div className="flex lg:flex-wrap lg:justify-center gap-5 lg:gap-7 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-3 lg:pb-0 -mx-4 px-4 lg:mx-0 lg:px-0 [perspective:1200px]">
+            {SERVICOS.map((srv, idx) => {
               const priceSpec = STARTING_PRICES[srv.id];
               return (
                 <article
                   key={srv.id}
-                  className="group w-[82vw] sm:w-[46vw] lg:w-auto shrink-0 snap-start bg-[#14191F] border border-[var(--titanium)]/35 hover:border-[var(--champagne)] rounded-[6px] overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-20px_rgba(194,164,114,0.35)]"
+                  onMouseMove={(e) => {
+                    const el = e.currentTarget;
+                    const r = el.getBoundingClientRect();
+                    const px = (e.clientX - r.left) / r.width;
+                    const py = (e.clientY - r.top) / r.height;
+                    el.style.setProperty('--mx', `${px * 100}%`);
+                    el.style.setProperty('--my', `${py * 100}%`);
+                    el.style.transform = `rotateY(${(px - 0.5) * 8}deg) rotateX(${(0.5 - py) * 8}deg) translateY(-6px)`;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = '';
+                  }}
+                  className="group relative w-[82vw] sm:w-[46vw] lg:w-[calc((100%-3.5rem)/3)] shrink-0 snap-center bg-[#14191F] border border-[var(--titanium)]/35 hover:border-[var(--champagne)] rounded-[8px] overflow-hidden flex flex-col transition-[transform,border-color,box-shadow] duration-300 ease-out [transform-style:preserve-3d] hover:shadow-[0_30px_60px_-24px_rgba(194,164,114,0.45)]"
                 >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                    style={{ background: 'radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(194,164,114,0.16), transparent 45%)' }}
+                  />
                   <div className="relative aspect-[16/10] overflow-hidden bg-[var(--midnight)]">
                     <img
                       src={`/servicos/${srv.id}.jpg`}
                       alt={t(`services.items.${srv.id}.nome`)}
                       loading="lazy"
                       style={{ objectPosition: srv.id === 'compromisso' ? 'center bottom' : 'center 40%' }}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#14191F] via-transparent to-transparent" />
+                    <span className="absolute top-3 left-3 h-8 min-w-8 px-2 inline-flex items-center justify-center rounded-full bg-black/55 backdrop-blur-md border border-[var(--champagne)]/60 text-[var(--champagne)] text-xs font-medium tabular-nums transition-colors group-hover:bg-[var(--champagne)] group-hover:text-[var(--midnight)]">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
                   </div>
                   <div className="p-5 lg:p-6 flex flex-col justify-between gap-5 flex-1">
                   <div className="space-y-2.5">

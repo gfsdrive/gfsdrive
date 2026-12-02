@@ -223,64 +223,54 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
       <section
         id="hero"
         ref={heroRef}
-        className="relative overflow-hidden bg-[var(--steel)] text-white pt-16 sm:pt-20"
+        className="relative overflow-hidden bg-[var(--midnight)] text-white pt-20 sm:pt-24"
       >
-        {/* Divisão horizontal de fundo: Steel Blue em cima, Steel Dark / Midnight em baixo */}
+        {/* Fundo: gradiente suave Steel → Midnight + halo dourado discreto atrás do carro */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[56%] sm:h-[58%] bg-[var(--steel)]"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[var(--steel)] via-[var(--steel-dark)] to-[var(--midnight)]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[44%] sm:h-[42%] bg-gradient-to-b from-[var(--steel-dark)] to-[#1A222B]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_72%_45%,rgba(194,164,114,0.12),transparent_60%)]"
         />
 
-        {/* Marca d'água gigante GFS em Titanium Silver (8% a 12% opacidade) com parallax */}
-        <motion.div
-          style={prefersReduced ? undefined : { x: watermarkX }}
-          aria-hidden="true"
-          className="pointer-events-none select-none absolute inset-x-0 top-12 sm:top-14 flex items-center justify-center overflow-hidden"
-        >
-          <span className="font-brand font-thin text-[36vw] sm:text-[26vw] lg:text-[22vw] leading-[0.82] tracking-[0.06em] text-[var(--titanium)] opacity-[0.11] text-center whitespace-nowrap">
-            GFS
-          </span>
-        </motion.div>
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-8 sm:pb-12">
-          {/* Desktop: título curto, parágrafo curto e botão contorno no canto superior direito */}
-          <div className="hidden md:flex justify-end mb-2">
-            <div className="max-w-md text-left space-y-4">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-12 sm:pb-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Texto */}
+            <div className="hidden md:block lg:col-span-5 max-w-xl space-y-5">
               <p className="eyebrow text-[var(--champagne)]">{t('hero.eyebrow')}</p>
-              <h1 className="font-brand font-medium text-3xl lg:text-[40px] text-white leading-[1.12]">
+              <h1 className="font-brand font-medium text-4xl lg:text-5xl text-white leading-[1.08]">
                 {t('hero.title')}
               </h1>
-              <p className="text-base text-[#E6E6E6] leading-relaxed">
+              <p className="text-lg text-[#E6E6E6]/90 leading-relaxed">
                 {t('hero.subtitle')}
               </p>
-              <div className="pt-1 flex flex-wrap items-center gap-3">
+              <div className="pt-2 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={(e) =>
                     openDrawer({ startAtStep: 1, origemFluxo: 'site', qrBanner: false }, e.currentTarget)
                   }
-                  className="min-h-[52px] px-7 inline-flex items-center justify-center border border-white/85 hover:border-[var(--champagne)] hover:bg-[var(--champagne)] text-white hover:text-[var(--midnight)] text-sm uppercase tracking-[0.14em] font-medium rounded-[4px] transition-colors whitespace-nowrap gfs-btn-slide"
+                  className="min-h-[52px] px-7 inline-flex items-center justify-center gap-2 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-sm uppercase tracking-[0.14em] font-medium rounded-[4px] transition-colors whitespace-nowrap gfs-btn-slide"
                 >
                   {t('hero.ctaPrimary')}
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
                 </button>
               </div>
             </div>
-          </div>
 
-          {/* Carro de perfil lateral pousado sobre a linha divisória das faixas */}
-          <div className="relative z-10 w-[112%] -ml-[6%] md:w-full md:ml-0 max-w-5xl mx-auto my-2 sm:my-0">
-            <RollingElectricCar mode="hero" heroRef={heroRef} />
+            {/* Carro */}
+            <div className="lg:col-span-7 relative z-10 w-full">
+              <RollingElectricCar mode="hero" heroRef={heroRef} />
+            </div>
           </div>
 
           {/* Desktop: Mini-Simulador horizontal em Midnight Black com borda Champagne Gold */}
           <form
             onSubmit={handleMiniSubmit}
             aria-label={t('hero.miniSim.eyebrow')}
-            className="hidden md:grid relative z-20 mt-3 lg:mt-4 md:grid-cols-6 lg:grid-cols-[minmax(205px,1.35fr)_minmax(145px,1fr)_minmax(145px,1fr)_minmax(240px,1.45fr)_auto] gap-3 p-4 bg-[var(--midnight)] border border-[var(--champagne)]/65 rounded-[4px] shadow-2xl items-end"
+            className="hidden md:grid relative z-20 mt-12 lg:mt-14 md:grid-cols-6 lg:grid-cols-[minmax(205px,1.35fr)_minmax(145px,1fr)_minmax(145px,1fr)_minmax(240px,1.45fr)_auto] gap-4 p-5 bg-[var(--midnight)]/95 backdrop-blur border border-[var(--champagne)]/50 rounded-[6px] shadow-2xl items-end"
           >
             <div className="md:col-span-2 lg:col-span-1">
               <label

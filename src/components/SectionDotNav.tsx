@@ -55,7 +55,7 @@ export const SectionDotNav: React.FC = () => {
   return (
     <nav
       aria-label={t('dotNav.label')}
-      className="hidden xl:flex fixed left-6 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-3.5"
+      className="hidden xl:flex fixed right-5 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-3.5"
     >
       {SECTIONS.map((sec) => {
         const isActive = activeId === sec.id;

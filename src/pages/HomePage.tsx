@@ -11,7 +11,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { MEDIA_ASSETS } from '../config/media';
-import { PRECOS } from '../config/precos';
+import { PRECO_A_PARTIR_HORA, PRECO_A_PARTIR_KM } from '../config/precos';
 import { SITE, SITE_CONFIG, buildWhatsAppLink } from '../config/site';
 import { useSimulator } from '../context/SimulatorContext';
 import { SupportedLang } from '../i18n';
@@ -33,11 +33,11 @@ interface HomePageProps {
 }
 
 const STARTING_PRICES: Record<ServiceId, { amount: number; decimals: number; unitKey?: string }> = {
-  transporte_agendado: { amount: PRECOS.km.D1, decimals: 2, unitKey: 'services.perKmSuffix' },
-  compromisso: { amount: PRECOS.hora.HD1, decimals: 2 },
-  melhor_idade: { amount: PRECOS.hora.HD1, decimals: 2 },
-  corporativo: { amount: PRECOS.hora.HD1, decimals: 2 },
-  passeios_viagens: { amount: PRECOS.hora.HD1, decimals: 2 },
+  transporte_agendado: { amount: PRECO_A_PARTIR_KM, decimals: 2, unitKey: 'services.perKmSuffix' },
+  compromisso: { amount: PRECO_A_PARTIR_HORA, decimals: 2 },
+  melhor_idade: { amount: PRECO_A_PARTIR_HORA, decimals: 2 },
+  corporativo: { amount: PRECO_A_PARTIR_HORA, decimals: 2 },
+  passeios_viagens: { amount: PRECO_A_PARTIR_HORA, decimals: 2 },
 };
 
 export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate }) => {
@@ -234,6 +234,19 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_72%_45%,rgba(194,164,114,0.12),transparent_60%)]"
         />
+        {/* Marca d'água: logo oficial */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+        >
+          <motion.img
+            src="/img/logo-gfs-claro.png"
+            alt=""
+            style={{ x: watermarkX }}
+            className="w-[150%] sm:w-[110%] lg:w-[95%] max-w-none opacity-[0.06] select-none"
+            decoding="async"
+          />
+        </div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-12 sm:pb-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">

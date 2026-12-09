@@ -12,10 +12,14 @@ export default defineConfig(({mode}) => {
     env.VITE_GOOGLE_MAPS_API_KEY ||
     env.GOOGLE_MAPS_API_KEY ||
     '';
+  const agendaUrl = process.env.VITE_AGENDA_URL || env.VITE_AGENDA_URL || '';
+  const agendaToken = process.env.VITE_AGENDA_TOKEN || env.VITE_AGENDA_TOKEN || '';
 
   return {
     define: {
       'import.meta.env.VITE_GOOGLE_MAPS_API_KEY': JSON.stringify(mapsApiKey),
+      'import.meta.env.VITE_AGENDA_URL': JSON.stringify(agendaUrl),
+      'import.meta.env.VITE_AGENDA_TOKEN': JSON.stringify(agendaToken),
     },
     plugins: [
       react(),

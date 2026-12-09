@@ -1,0 +1,173 @@
+/**
+ * GFS Drive Service: recebe os agendamentos do site e grava na Google Agenda
+ * da conta gfsdriveservice@gmail.com.
+ *
+ * Onde colar: script.google.com (logado como gfsdriveservice@gmail.com) > Novo projeto.
+ * Implantar como: App da Web | Executar como: Eu | Quem pode acessar: Qualquer pessoa.
+ */
+
+const CONFIG = {
+  // Troque por um código longo e aleatório. O mesmo código vai no site (AGENDA_TOKEN).
+  TOKEN: 'TROQUE-ESTE-CODIGO-POR-UM-CODIGO-LONGO',
+
+  // 'primary' = agenda principal da conta gfsdriveservice@gmail.com
+  CALENDAR_ID: 'primary',
+  EMAIL_GIL: 'gfsdriveservice@gmail.com',
+  FUSO: 'America/Sao_Paulo',
+
+  // Folga antes e depois de cada agendamento (deslocamento entre clientes), em minutos
+  FOLGA_MIN: 30,
+  ANTECEDENCIA_HORAS: 6,
+
+  // Limite de pedidos por telefone em 10 minutos (proteção contra spam)
+  LIMITE_PEDIDOS: 3,
+
+  CORES: {
+    transporte: CalendarApp.EventColor.BLUE,
+    compromisso: CalendarApp.EventColor.GREEN,
+    'melhor-idade': CalendarApp.EventColor.MAUVE,
+    corporativo: CalendarApp.EventColor.GRAY,
+    passeios: CalendarApp.EventColor.ORANGE,
+  },
+};
+
+/* ---------- GET: teste e disponibilidade ---------- */
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  try {
+    if (p.token !== CONFIG.TOKEN) return json_({ ok: false, erro: 'nao_autorizado' });
+
+    if (p.action === 'ping') return json_({ ok: true });
+
+    if (p.action === 'disponibilidade') {
+      // p.data no formato AAAA-MM-DD
+      const inicio = new Date(p.data + 'T00:00:00-03:00');
+      const fim = new Date(inicio.getTime() + 24 * 60 * 60 * 1000);
+      const ocupado = agenda_()
+        .getEvents(inicio, fim)
+        .filter(ev => !ev.isAllDayEvent())
+        .map(ev => ({
+          inicio: new Date(ev.getStartTime().getTime() - CONFIG.FOLGA_MIN * 60000).toISOString(),
+          fim: new Date(ev.getEndTime().getTime() + CONFIG.FOLGA_MIN * 60000).toISOString(),
+        }));
+      // Dia inteiro bloqueado (folga, viagem pessoal) marcado como evento de dia inteiro
+      const diaBloqueado = agenda_().getEvents(inicio, fim).some(ev => ev.isAllDayEvent());
+      return json_({ ok: true, diaBloqueado, ocupado });
+    }
+
+    return json_({ ok: false, erro: 'acao_invalida' });
+  } catch (err) {
+    return json_({ ok: false, erro: 'erro_interno', detalhe: String(err) });
+  }
+}
+
+/* ---------- POST: criar agendamento ---------- */
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    const d = JSON.parse(e.postData.contents);
+
+    if (d.token !== CONFIG.TOKEN) return json_({ ok: false, erro: 'nao_autorizado' });
+    if (d.site) return json_({ ok: true }); // campo isca (honeypot) preenchido = robô
+
+    const obrig = ['servico', 'servicoNome', 'inicio', 'fim', 'origem', 'nome', 'telefone'];
+    for (const c of obrig) {
+      if (!d[c]) return json_({ ok: false, erro: 'campo_obrigatorio', campo: c });
+    }
+    if (!d.consentimento) return json_({ ok: false, erro: 'sem_consentimento' });
+
+    const inicio = new Date(d.inicio);
+    const fim = new Date(d.fim);
+    if (isNaN(inicio) || isNaN(fim) || fim <= inicio) return json_({ ok: false, erro: 'horario_invalido' });
+    if (fim - inicio > 24 * 60 * 60 * 1000) return json_({ ok: false, erro: 'duracao_invalida' });
+    if (inicio.getTime() - Date.now() < CONFIG.ANTECEDENCIA_HORAS * 3600000) {
+      return json_({ ok: false, erro: 'antecedencia' });
+    }
+
+    // Limite anti-spam por telefone
+    const cache = CacheService.getScriptCache();
+    const chave = 'tel_' + String(d.telefone).replace(/\D/g, '');
+    const qtd = Number(cache.get(chave) || 0);
+    if (qtd >= CONFIG.LIMITE_PEDIDOS) return json_({ ok: false, erro: 'muitas_tentativas' });
+
+    lock.waitLock(20000);
+
+    // Conflito com outro agendamento (considerando a folga)
+    const janelaIni = new Date(inicio.getTime() - CONFIG.FOLGA_MIN * 60000);
+    const janelaFim = new Date(fim.getTime() + CONFIG.FOLGA_MIN * 60000);
+    const conflitos = agenda_().getEvents(janelaIni, janelaFim);
+    if (conflitos.length > 0) return json_({ ok: false, erro: 'horario_ocupado' });
+
+    const valorTxt = d.valorEstimado ? 'R$ ' + Number(d.valorEstimado).toFixed(2).replace('.', ',') : 'A CONFIRMAR';
+    const titulo = '[A CONFIRMAR] ' + d.servicoNome + ' | ' + d.nome + ' | ' + valorTxt;
+
+    const linhas = [
+      'SERVIÇO: ' + d.servicoNome,
+      'VALOR ESTIMADO: ' + valorTxt,
+      d.alertas && d.alertas.length ? 'ALERTAS: ' + d.alertas.join(' / ') : '',
+      '',
+      'CLIENTE: ' + d.nome,
+      'TELEFONE: ' + d.telefone + '  (WhatsApp: https://wa.me/' + String(d.telefone).replace(/\D/g, '') + ')',
+      d.email ? 'E-MAIL: ' + d.email : '',
+      d.passageiroNome ? 'PASSAGEIRO: ' + d.passageiroNome + ' ' + (d.passageiroTelefone || '') : '',
+      '',
+      'EMBARQUE: ' + d.origem,
+      d.origemComplemento ? 'COMPLEMENTO/REFERÊNCIA: ' + d.origemComplemento : '',
+      d.origemLatLng ? 'MAPA EMBARQUE: https://www.google.com/maps/search/?api=1&query=' + d.origemLatLng : '',
+      d.destino ? 'DESTINO: ' + d.destino : '',
+      d.destinoComplemento ? 'COMPLEMENTO DESTINO: ' + d.destinoComplemento : '',
+      d.destinoLatLng ? 'MAPA DESTINO: https://www.google.com/maps/search/?api=1&query=' + d.destinoLatLng : '',
+      d.rotaLink ? 'ROTA: ' + d.rotaLink : '',
+      '',
+      d.distanciaKm ? 'DISTÂNCIA DO TRAJETO: ' + d.distanciaKm + ' km' : '',
+      d.kmDeslocamento ? 'DESLOCAMENTO ATÉ O EMBARQUE: ' + d.kmDeslocamento + ' km' : '',
+      d.faixa ? 'FAIXA DE PREÇO: ' + d.faixa : '',
+      d.detalhamento ? '\nDETALHAMENTO:\n' + d.detalhamento : '',
+      d.observacoes ? '\nOBSERVAÇÕES DO CLIENTE:\n' + d.observacoes : '',
+      '',
+      'Pedido feito pelo site em ' + Utilities.formatDate(new Date(), CONFIG.FUSO, 'dd/MM/yyyy HH:mm'),
+      'Ao confirmar com o cliente, apague "[A CONFIRMAR]" do título.',
+    ].filter(l => l !== '');
+
+    const opcoes = { description: linhas.join('\n'), location: d.origem };
+    if (d.email) { opcoes.guests = d.email; opcoes.sendInvites = true; }
+
+    const evento = agenda_().createEvent(titulo, inicio, fim, opcoes);
+    if (CONFIG.CORES[d.servico]) evento.setColor(CONFIG.CORES[d.servico]);
+    evento.addPopupReminder(120);
+    evento.addPopupReminder(30);
+
+    cache.put(chave, String(qtd + 1), 600);
+
+    // Aviso por e-mail para o Gil
+    MailApp.sendEmail({
+      to: CONFIG.EMAIL_GIL,
+      subject: 'Novo agendamento: ' + d.servicoNome + ' | ' +
+        Utilities.formatDate(inicio, CONFIG.FUSO, 'dd/MM HH:mm') + ' | ' + d.nome,
+      body: linhas.join('\n'),
+    });
+
+    return json_({ ok: true, id: evento.getId() });
+  } catch (err) {
+    return json_({ ok: false, erro: 'erro_interno', detalhe: String(err) });
+  } finally {
+    try { lock.releaseLock(); } catch (x) {}
+  }
+}
+
+/* ---------- utilitários ---------- */
+function agenda_() {
+  return CONFIG.CALENDAR_ID === 'primary'
+    ? CalendarApp.getDefaultCalendar()
+    : CalendarApp.getCalendarById(CONFIG.CALENDAR_ID);
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** Rode esta função uma vez pelo editor para autorizar o acesso à Agenda e ao Gmail. */
+function autorizar() {
+  agenda_().getName();
+  MailApp.getRemainingDailyQuota();
+}

@@ -14,12 +14,12 @@ import {
   ChevronUp,
   Clock,
   Compass,
-  Copy,
+  CalendarCheck,
   HeartHandshake,
   MessageCircle,
   UserCheck,
 } from 'lucide-react';
-import { PRECOS } from '../config/precos';
+import { PRECOS, PRECO_A_PARTIR_HORA, PRECO_A_PARTIR_KM } from '../config/precos';
 import { buildWhatsAppLink } from '../config/site';
 import { useSimulator } from '../context/SimulatorContext';
 import { SupportedLang } from '../i18n';
@@ -37,8 +37,8 @@ import {
 } from '../lib/calcularPreco';
 import {
   montarMensagemFallbackSemCalculo,
-  montarMensagemWhatsApp,
-  registrarEEnviarAgendamento,
+  enviarAgendamentoAgenda,
+  linkGoogleAgendaCliente,
 } from '../services/bookingService';
 import { isQuotaError } from '../hooks/useAutocompleteSuggestions';
 import { AddressAutocompleteInput } from './AddressAutocompleteInput';
@@ -310,12 +310,18 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
     setStepErrorKey,
     formErrorKeys,
     setFormErrorKeys,
-    enviadoResumo,
-    setEnviadoResumo,
     isDrawerOpen,
   } = useSimulator();
 
-  const [copiadoSucesso, setCopiadoSucesso] = useState<boolean>(false);
+  const [origemComplemento, setOrigemComplemento] = useState<string>('');
+  const [emailCliente, setEmailCliente] = useState<string>('');
+  const [consentimento, setConsentimento] = useState<boolean>(false);
+  const [honeypot, setHoneypot] = useState<string>('');
+  const [enviando, setEnviando] = useState<boolean>(false);
+  const [erroEnvioKey, setErroEnvioKey] = useState<string>('');
+  const [sucessoAgenda, setSucessoAgenda] = useState<{ inicio: Date; fim: Date } | null>(null);
+  const complementoId = useId();
+  const emailId = useId();
   const [mobileTicketExpanded, setMobileTicketExpanded] = useState<boolean>(false);
 
   const dateInputId = useId();
@@ -565,11 +571,15 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
     }
 
     if (step === 2) {
-      if (origem.trim().length < 3) {
+      if (origem.trim().length < 3 || (mapsAvailable && !origemLatLng)) {
         setStepErrorKey('simulator.originError');
         return;
       }
-      if (destino.trim().length < 3) {
+      if (origemComplemento.trim().length < 2) {
+        setStepErrorKey('simulator.originComplementError');
+        return;
+      }
+      if (destino.trim().length < 3 || (mapsAvailable && !destinoLatLng)) {
         setStepErrorKey('simulator.destinationError');
         return;
       }
@@ -608,7 +618,7 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
       errors.nomeCliente = 'simulator.clientNameError';
     }
     const digits = telefoneCliente.replace(/\D/g, '');
-    if (digits.length < 10) {
+    if (digits.length < 10 || digits.length > 13) {
       errors.telefoneCliente = 'simulator.clientPhoneError';
     }
     if (agendandoParaOutraPessoa) {
@@ -619,6 +629,12 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
       if (pDigits.length < 10) {
         errors.telefonePassageiro = 'simulator.passengerPhoneError';
       }
+    }
+    if (emailCliente.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailCliente.trim())) {
+      errors.emailCliente = 'simulator.clientEmailError';
+    }
+    if (!consentimento) {
+      errors.consentimento = 'simulator.consentError';
     }
     setFormErrorKeys(errors);
     return Object.keys(errors).length === 0;
@@ -644,15 +660,23 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
     lang,
   });
 
-  const mensagemPreview = montarMensagemWhatsApp(buildPayload());
-  const whatsappHref = buildWhatsAppLink(mensagemPreview);
-
-  const handleEnviarWhatsAppClick = async (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleEnviarWhatsAppClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    if (enviando) return;
+    setErroEnvioKey('');
     if (step < 4) {
-      e.preventDefault();
-      if (!hasValidRouteText) {
+      if (!hasValidRouteText || (mapsAvailable && (!origemLatLng || !destinoLatLng))) {
         setStep(2);
-        setStepErrorKey(origem.trim().length < 3 ? 'simulator.originError' : 'simulator.destinationError');
+        setStepErrorKey(
+          origem.trim().length < 3 || (mapsAvailable && !origemLatLng)
+            ? 'simulator.originError'
+            : 'simulator.destinationError'
+        );
+        return;
+      }
+      if (origemComplemento.trim().length < 2) {
+        setStep(2);
+        setStepErrorKey('simulator.originComplementError');
         return;
       }
       if (!dataSaida || !horaSaida) {
@@ -673,22 +697,32 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
       return;
     }
 
-    if (!validarDadosCliente()) {
-      e.preventDefault();
+    if (calculo?.bloqueadoAntecedencia) {
+      setErroEnvioKey('simulator.bookingErrors.antecedencia');
       return;
     }
-    const result = await registrarEEnviarAgendamento(buildPayload());
-    setEnviadoResumo(result);
-  };
-
-  const handleCopiarMensagem = async () => {
     if (!validarDadosCliente()) return;
-    try {
-      await navigator.clipboard.writeText(mensagemPreview);
-      setCopiadoSucesso(true);
-      window.setTimeout(() => setCopiadoSucesso(false), 3000);
-    } catch {
-      // Fallback silencioso
+
+    setEnviando(true);
+    const resp = await enviarAgendamentoAgenda({
+      payload: buildPayload(),
+      origemLatLng,
+      destinoLatLng,
+      origemComplemento,
+      emailCliente,
+      consentimento,
+      honeypot,
+      duracaoTrajetoMin: duracaoDeslocamentoMin,
+      deslocamentoKm,
+    });
+    setEnviando(false);
+    if (resp.ok) {
+      setSucessoAgenda({ inicio: resp.inicio, fim: resp.fim });
+    } else {
+      const conhecidos = ['horario_ocupado', 'antecedencia', 'muitas_tentativas', 'campo_obrigatorio', 'nao_configurado'];
+      setErroEnvioKey(
+        `simulator.bookingErrors.${conhecidos.includes(resp.erro) ? resp.erro : 'generico'}`
+      );
     }
   };
 
@@ -719,9 +753,9 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
 
   const getStartingPriceLabel = (srv: ServiceDefinition) => {
     if (srv.id === 'transporte_agendado') {
-      return `${t('services.fromPrice')} ${formatMoneyDisplay(PRECOS.km.D1)}${t('services.perKmSuffix')}`;
+      return `${t('services.fromPrice')} ${formatMoneyDisplay(PRECO_A_PARTIR_KM)}${t('services.perKmSuffix')}`;
     }
-    return `${t('services.fromPrice')} ${formatMoneyDisplay(PRECOS.hora.HD1)}${t('services.perHourSuffix')}`;
+    return `${t('services.fromPrice')} ${formatMoneyDisplay(PRECO_A_PARTIR_HORA)}${t('services.perHourSuffix')}`;
   };
 
   const getFaixaTexto = (c: CalculoResultado) => {
@@ -1080,18 +1114,18 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
 
       {!calculandoRota && !erroRotaMaps && renderBreakdownPanel()}
 
-      {!hasBlockingError && (
+      {!activeCalculation?.bloqueadoAntecedencia && !sucessoAgenda && (
         <div className="space-y-2.5 pt-1">
-          <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
             onClick={handleEnviarWhatsAppClick}
-            className="w-full min-h-[58px] px-5 py-3.5 inline-flex items-center justify-center gap-2.5 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base sm:text-lg font-medium rounded-[4px] transition-colors text-center gfs-btn-slide"
+            disabled={enviando}
+            aria-busy={enviando}
+            className="w-full min-h-[58px] px-5 py-3.5 inline-flex items-center justify-center gap-2.5 bg-[var(--champagne)] hover:bg-[#D1B483] disabled:opacity-70 text-[var(--midnight)] text-base sm:text-lg font-medium rounded-[4px] transition-colors text-center gfs-btn-slide"
           >
-            <MessageCircle className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span>{t('simulator.sendWhatsApp')}</span>
-          </a>
+            <CalendarCheck className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>{enviando ? t('simulator.sending') : t('simulator.sendWhatsApp')}</span>
+          </button>
           <p className="text-xs sm:text-sm text-[#E6E6E6]/80 text-center">
             {t('simulator.summary.disclaimer')}
           </p>
@@ -1311,6 +1345,32 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
               quickSuggestions={presetsOrigin}
               errorMessage={stepErrorKey === 'simulator.originError' ? t(stepErrorKey) : undefined}
             />
+
+            <div>
+              <label
+                htmlFor={complementoId}
+                className="block text-base sm:text-lg font-medium text-[var(--midnight)] mb-2"
+              >
+                {t('simulator.originComplementLabel')}
+              </label>
+              <input
+                id={complementoId}
+                type="text"
+                value={origemComplemento}
+                onChange={(e) => {
+                  setOrigemComplemento(e.target.value);
+                  setStepErrorKey('');
+                }}
+                placeholder={t('simulator.originComplementPlaceholder')}
+                aria-invalid={stepErrorKey === 'simulator.originComplementError'}
+                className="w-full min-h-[56px] px-4 py-3 text-lg bg-white text-[var(--midnight)] border border-[var(--border-light)] focus:border-[var(--midnight)] focus:outline-none rounded-[4px]"
+              />
+              {stepErrorKey === 'simulator.originComplementError' && (
+                <p role="alert" className="mt-2 text-base font-medium text-red-700">
+                  {t(stepErrorKey)}
+                </p>
+              )}
+            </div>
 
             <AddressAutocompleteInput
               label={t('simulator.destinationLabel')}
@@ -1761,47 +1821,124 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
               </div>
             </div>
 
+            <input
+              type="text"
+              name="site"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="hidden"
+            />
+
+            <div>
+              <label htmlFor={emailId} className="block text-base font-medium text-[var(--midnight)] mb-2">
+                {t('simulator.clientEmailLabel')}
+              </label>
+              <input
+                id={emailId}
+                type="email"
+                value={emailCliente}
+                onChange={(e) => {
+                  setEmailCliente(e.target.value);
+                  setFormErrorKeys((prev) => ({ ...prev, emailCliente: '' }));
+                }}
+                autoComplete="email"
+                aria-invalid={Boolean(formErrorKeys.emailCliente)}
+                className="w-full min-h-[56px] px-4 py-3 text-lg bg-white text-[var(--midnight)] border border-[var(--border-light)] focus:border-[var(--midnight)] focus:outline-none rounded-[4px]"
+              />
+              <p className="mt-1.5 text-sm text-[var(--text-muted-on-light)]">{t('simulator.clientEmailHint')}</p>
+              {formErrorKeys.emailCliente && (
+                <p role="alert" className="mt-1.5 text-base font-medium text-red-700">
+                  {t(formErrorKeys.emailCliente)}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label className="flex items-start gap-3.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={consentimento}
+                  onChange={(e) => {
+                    setConsentimento(e.target.checked);
+                    setFormErrorKeys((prev) => ({ ...prev, consentimento: '' }));
+                  }}
+                  className="mt-1 w-6 h-6 accent-[var(--midnight)] rounded-[4px] shrink-0"
+                />
+                <span className="text-base text-[var(--midnight)]">{t('simulator.consentLabel')}</span>
+              </label>
+              {formErrorKeys.consentimento && (
+                <p role="alert" className="mt-1.5 text-base font-medium text-red-700">
+                  {t(formErrorKeys.consentimento)}
+                </p>
+              )}
+            </div>
+
             <div className="space-y-3 pt-1">
-              <a
-                href={whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={handleEnviarWhatsAppClick}
-                className="w-full min-h-[60px] px-6 py-4 inline-flex items-center justify-center gap-3 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-lg font-medium rounded-[4px] transition-colors text-center gfs-btn-slide"
-              >
-                <MessageCircle className="w-6 h-6 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                <span>{t('simulator.sendWhatsApp')}</span>
-              </a>
-
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={() => setStep(3)}
-                  className="min-h-[52px] px-5 inline-flex items-center justify-center gap-2 border border-[var(--midnight)] text-[var(--midnight)] hover:bg-white text-base font-medium rounded-[4px]"
+              {sucessoAgenda ? (
+                <div
+                  role="status"
+                  className="p-5 rounded-[4px] bg-white border border-[var(--champagne)] space-y-3 text-[var(--midnight)]"
                 >
-                  <ArrowLeft className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
-                  <span>{t('simulator.back')}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleCopiarMensagem}
-                  className="min-h-[52px] px-5 inline-flex items-center justify-center gap-2 border border-[var(--border-light)] bg-white hover:bg-[var(--steel)] hover:text-white text-[var(--midnight)] text-base font-medium rounded-[4px] transition-colors"
-                >
-                  <Copy className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
-                  <span>
-                    {copiadoSucesso ? t('simulator.copiedMessage') : t('simulator.copyMessage')}
-                  </span>
-                </button>
-              </div>
-
-              {enviadoResumo && (
-                <div className="p-4 rounded-[4px] bg-white border border-[var(--border-light)] text-base text-[var(--midnight)]">
-                  <p className="font-medium mb-1">{t('simulator.preparedSummaryTitle')}</p>
-                  <pre className="whitespace-pre-wrap font-brand text-sm sm:text-base text-[var(--text-muted-on-light)]">
-                    {enviadoResumo.mensagemTexto}
-                  </pre>
+                  <p className="font-brand font-medium text-xl">{t('simulator.successTitle')}</p>
+                  <p className="text-base">{t('simulator.successText')}</p>
+                  {emailCliente.trim() && <p className="text-base">{t('simulator.successEmailNote')}</p>}
+                  <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                    <a
+                      href={linkGoogleAgendaCliente({
+                        titulo: `GFS Drive Service: ${t(`services.items.${servicoId}.nomeCurto`)}`,
+                        inicio: sucessoAgenda.inicio,
+                        fim: sucessoAgenda.fim,
+                        local: origem,
+                        detalhes: `${origem}${destino ? ` > ${destino}` : ''}`,
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[52px] px-5 inline-flex items-center justify-center gap-2 bg-[var(--midnight)] text-white text-base font-medium rounded-[4px]"
+                    >
+                      <CalendarCheck className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
+                      <span>{t('simulator.addToMyCalendar')}</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSucessoAgenda(null);
+                        setStep(1);
+                      }}
+                      className="min-h-[52px] px-5 inline-flex items-center justify-center border border-[var(--midnight)] text-[var(--midnight)] text-base font-medium rounded-[4px]"
+                    >
+                      {t('simulator.newBooking')}
+                    </button>
+                  </div>
                 </div>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleEnviarWhatsAppClick}
+                    disabled={enviando}
+                    aria-busy={enviando}
+                    className="w-full min-h-[60px] px-6 py-4 inline-flex items-center justify-center gap-3 bg-[var(--champagne)] hover:bg-[#D1B483] disabled:opacity-70 text-[var(--midnight)] text-lg font-medium rounded-[4px] transition-colors text-center gfs-btn-slide"
+                  >
+                    <CalendarCheck className="w-6 h-6 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                    <span>{enviando ? t('simulator.sending') : t('simulator.sendWhatsApp')}</span>
+                  </button>
+                  {erroEnvioKey && (
+                    <p role="alert" className="text-base font-medium text-red-700">
+                      {t(erroEnvioKey)}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setStep(3)}
+                    className="min-h-[52px] px-5 inline-flex items-center justify-center gap-2 border border-[var(--midnight)] text-[var(--midnight)] hover:bg-white text-base font-medium rounded-[4px]"
+                  >
+                    <ArrowLeft className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
+                    <span>{t('simulator.back')}</span>
+                  </button>
+                </>
               )}
             </div>
           </div>

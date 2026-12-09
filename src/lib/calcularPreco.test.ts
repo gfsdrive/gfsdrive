@@ -3,155 +3,81 @@ import { calcularPreco, getBandAtMinute, timeStringToMinutes } from './calcularP
 
 // Referência fixa: segunda-feira 23/11/2026 às 08:00 (semana sem feriados)
 const AGORA_REF = new Date(2026, 10, 23, 8, 0, 0);
+const band = (h: string) => getBandAtMinute(timeStringToMinutes(h));
 
-// Continuidade 11:30 -> 11:31 (sem lacunas)
-assert.equal(getBandAtMinute(timeStringToMinutes('11:30')), 'baixa');
-assert.equal(getBandAtMinute(timeStringToMinutes('11:31')), 'alta');
-assert.equal(getBandAtMinute(timeStringToMinutes('05:59')), 'sem_atendimento');
-assert.equal(getBandAtMinute(timeStringToMinutes('06:00')), 'alta');
-assert.equal(getBandAtMinute(timeStringToMinutes('22:00')), 'alta_noturna');
+// Faixas
+assert.equal(band('04:59'), 'sem_atendimento');
+assert.equal(band('05:00'), 'alta');
+assert.equal(band('09:30'), 'alta');
+assert.equal(band('09:31'), 'baixa');
+assert.equal(band('11:30'), 'alta');
+assert.equal(band('14:50'), 'alta');
+assert.equal(band('14:51'), 'baixa');
+assert.equal(band('17:00'), 'alta');
+assert.equal(band('20:00'), 'alta_noturna');
 
-// 1. Transporte Agendado, terça, 10:00 (D1), trajeto 8 km, base a 4 km do embarque:
-// 8 * 2,50 = 20,00 + (4 - 1,5) * 2,50 = 6,25 -> 26,25 -> R$ 26,50
+// 1. Transporte, terça 10:00 (útil, baixa, R$ 2,00/km), trajeto 8 km, base a 4 km, 20 min: 16 + 5 = R$ 21,00
 {
-  const res = calcularPreco({
-    servicoId: 'transporte_agendado',
-    distanciaTrechoKm: 8,
-    deslocamentoKm: 4,
-    dataSaida: '2026-11-24',
-    horaSaida: '10:00',
-    agora: AGORA_REF,
-  });
-  assert.equal(res.sucesso, true);
-  assert.equal(res.detalhamento.valorTrajetoKm, 20);
-  assert.equal(res.detalhamento.valorDeslocamento, 6.25);
-  assert.equal(res.valorEstimado, 26.5);
+  const r = calcularPreco({ servicoId: 'transporte_agendado', distanciaTrechoKm: 8, deslocamentoKm: 4, duracaoDeslocamentoMin: 20, dataSaida: '2026-11-24', horaSaida: '10:00', agora: AGORA_REF });
+  assert.equal(r.sucesso, true);
+  assert.equal(r.detalhamento.valorDeslocamento, 5);
+  assert.equal(r.valorEstimado, 21);
+}
+// 2. Transporte, terça 10:00, trajeto 3 km, base a 1 km: 6,00 -> mínimo R$ 15,00
+{
+  const r = calcularPreco({ servicoId: 'transporte_agendado', distanciaTrechoKm: 3, deslocamentoKm: 1, duracaoDeslocamentoMin: 10, dataSaida: '2026-11-24', horaSaida: '10:00', agora: AGORA_REF });
+  assert.equal(r.detalhamento.minimoAplicado, true);
+  assert.equal(r.valorEstimado, 15);
+}
+// 3. Transporte, sábado 18:00 (especial, alta, R$ 5,00/km), trajeto 10 km, base a 2 km: 50 + 2,50 = R$ 52,50
+{
+  const r = calcularPreco({ servicoId: 'transporte_agendado', distanciaTrechoKm: 10, deslocamentoKm: 2, duracaoDeslocamentoMin: 25, dataSaida: '2026-11-28', horaSaida: '18:00', agora: AGORA_REF });
+  assert.equal(r.valorEstimado, 52.5);
+}
+// 4. Transporte, quarta 21:00 (noturno: 3,50 x 1,40), trajeto 5 km, base a 1,5 km: R$ 24,50
+{
+  const r = calcularPreco({ servicoId: 'transporte_agendado', distanciaTrechoKm: 5, deslocamentoKm: 1.5, duracaoDeslocamentoMin: 15, dataSaida: '2026-11-25', horaSaida: '21:00', agora: AGORA_REF });
+  assert.equal(r.valorEstimado, 24.5);
+}
+// 5. Transporte, terça 08:00 do dia seguinte (útil, alta), 70 km em 75 min, base a 1 km: 245 + 24 = R$ 269,00
+{
+  const r = calcularPreco({ servicoId: 'transporte_agendado', distanciaTrechoKm: 70, deslocamentoKm: 1, duracaoDeslocamentoMin: 75, dataSaida: '2026-11-24', horaSaida: '08:00', agora: AGORA_REF });
+  assert.equal(r.detalhamento.valorAcrescimoTempoTransporte, 24);
+  assert.equal(r.valorEstimado, 269);
+}
+// 6. Compromisso, quarta 09:40 às 11:10 (útil, baixa), 12 km, base a 1 km: 67,50 + 28,80 = 96,30 -> R$ 96,50
+{
+  const r = calcularPreco({ servicoId: 'compromisso', distanciaTrechoKm: 6, distanciaIdaVoltaKm: 12, deslocamentoKm: 1, dataSaida: '2026-11-25', horaSaida: '09:40', horaRetorno: '11:10', agora: AGORA_REF });
+  assert.equal(r.detalhamento.valorTrajetoKm, 28.8);
+  assert.equal(r.valorEstimado, 96.5);
+}
+// 7. Compromisso, sábado 12:00 às 14:00 (especial, alta), 10 km: 160 + 70 = R$ 230,00
+{
+  const r = calcularPreco({ servicoId: 'compromisso', distanciaTrechoKm: 5, distanciaIdaVoltaKm: 10, dataSaida: '2026-11-28', horaSaida: '12:00', horaRetorno: '14:00', agora: AGORA_REF });
+  assert.equal(r.valorEstimado, 230);
+}
+// 8. Compromisso, quinta 20:30 às 21:30 (noturno útil), 8 km: 138,88 -> R$ 139,00
+{
+  const r = calcularPreco({ servicoId: 'compromisso', distanciaTrechoKm: 4, distanciaIdaVoltaKm: 8, dataSaida: '2026-11-26', horaSaida: '20:30', horaRetorno: '21:30', agora: AGORA_REF });
+  assert.equal(r.valorEstimado, 139);
+}
+// 9. Pedido para daqui a 3 horas: bloqueado pela antecedência
+{
+  const r = calcularPreco({ servicoId: 'transporte_agendado', distanciaTrechoKm: 8, dataSaida: '2026-11-23', horaSaida: '11:00', agora: AGORA_REF });
+  assert.equal(r.bloqueadoAntecedencia, true);
+  assert.equal(r.sucesso, false);
+}
+// 10. Pedido às 02:00: sem valor (valor a confirmar)
+{
+  const r = calcularPreco({ servicoId: 'transporte_agendado', distanciaTrechoKm: 8, dataSaida: '2026-11-25', horaSaida: '02:00', agora: AGORA_REF });
+  assert.equal(r.bloqueadoMadrugada, true);
+  assert.equal(r.valorEstimado, 0);
+}
+// 11. Passeio, terça 10:00 às 16:00 (útil, baixa), 80 km: 45 + 10 x 22,50 = R$ 270,00
+{
+  const r = calcularPreco({ servicoId: 'passeios_viagens', distanciaTrechoKm: 40, distanciaIdaVoltaKm: 80, dataSaida: '2026-11-24', horaSaida: '10:00', horaRetorno: '16:00', agora: AGORA_REF });
+  assert.equal(r.detalhamento.regraKey, 'passeio');
+  assert.equal(r.valorEstimado, 270);
 }
 
-// 2. Compromisso Agendado, quarta, 09:30 às 11:00 (D1/HD1), 6 km ida + 6 km volta:
-// 12 * 2,50 = 30,00 + 45,00 + 25,00 -> R$ 100,00
-{
-  const res = calcularPreco({
-    servicoId: 'compromisso',
-    distanciaTrechoKm: 6,
-    distanciaIdaVoltaKm: 12,
-    dataSaida: '2026-11-25',
-    horaSaida: '09:30',
-    horaRetorno: '11:00',
-    agora: AGORA_REF,
-  });
-  assert.equal(res.sucesso, true);
-  assert.equal(res.detalhamento.valorTrajetoKm, 30);
-  assert.equal(res.detalhamento.valorPrimeiraHora, 45);
-  assert.equal(res.detalhamento.valorTempoAdicional, 25);
-  assert.equal(res.valorEstimado, 100);
-}
-
-// 3. Compromisso Agendado, sexta, 22:00 às 23:00 (AD noturna, D2/HD2), 5 km ida + 5 km volta:
-// (35,00 + 60,00) * 1,25 = 118,75 -> R$ 119,00
-{
-  const res = calcularPreco({
-    servicoId: 'compromisso',
-    distanciaTrechoKm: 5,
-    distanciaIdaVoltaKm: 10,
-    dataSaida: '2026-11-27',
-    horaSaida: '22:00',
-    horaRetorno: '23:00',
-    agora: AGORA_REF,
-  });
-  assert.equal(res.sucesso, true);
-  assert.equal(res.detalhamento.valorTrajetoKm, 35);
-  assert.equal(res.detalhamento.valorPrimeiraHora, 60);
-  assert.equal(res.detalhamento.valorAdicionalNoturno, 23.75);
-  assert.equal(res.valorEstimado, 119);
-}
-
-// 4. Passeio, terça, 10:00 às 16:00 (D1/HD1), Domingos Martins, 80 km ida e volta (88 km com +10%):
-// 45,00 + 10 * 25,00 = 295,00, sem km excedente -> R$ 295,00
-{
-  const res = calcularPreco({
-    servicoId: 'passeios_viagens',
-    distanciaTrechoKm: 40,
-    distanciaIdaVoltaKm: 80,
-    dataSaida: '2026-11-24',
-    horaSaida: '10:00',
-    horaRetorno: '16:00',
-    aplicarMargemPasseio: true,
-    agora: AGORA_REF,
-  });
-  assert.equal(res.sucesso, true);
-  assert.equal(res.detalhamento.regraKey, 'passeio');
-  assert.equal(res.detalhamento.distanciaConsideradaKm, 88);
-  assert.equal(res.detalhamento.valorTrajetoKm, 0);
-  assert.equal(res.detalhamento.valorPrimeiraHora, 45);
-  assert.equal(res.detalhamento.valorTempoAdicional, 250);
-  assert.equal(res.valorEstimado, 295);
-}
-
-// 5. Viagem, quarta, 09:30 às 17:30 (D1/HD1), Venda Nova do Imigrante, 202 km ida e volta (222,2 km com +10%):
-// 222,2 * 2,50 = 555,50 + 45,00 + 14 * 25,00 = 395,00 -> 950,50 (com alerta de faixas diferentes)
-{
-  const res = calcularPreco({
-    servicoId: 'passeios_viagens',
-    distanciaTrechoKm: 101,
-    distanciaIdaVoltaKm: 202,
-    dataSaida: '2026-11-25',
-    horaSaida: '09:30',
-    horaRetorno: '17:30',
-    aplicarMargemPasseio: true,
-    agora: AGORA_REF,
-  });
-  assert.equal(res.sucesso, true);
-  assert.equal(res.detalhamento.regraKey, 'viagem');
-  assert.equal(res.detalhamento.distanciaConsideradaKm, 222.2);
-  assert.equal(res.detalhamento.valorTrajetoKm, 555.5);
-  assert.equal(res.detalhamento.valorPrimeiraHora + res.detalhamento.valorTempoAdicional, 395);
-  assert.equal(res.valorEstimado, 950.5);
-  assert.equal(res.cruzouFaixas, true);
-  assert.equal(res.alertas.some((a) => a.tipo === 'mudanca_faixa'), true);
-}
-
-// 6. Sábado, qualquer horário, enquanto D3/D4 = 0: não calcula e oferece WhatsApp
-{
-  const res = calcularPreco({
-    servicoId: 'compromisso',
-    distanciaTrechoKm: 8,
-    dataSaida: '2026-11-28', // sábado
-    horaSaida: '10:00',
-    horaRetorno: '11:30',
-    agora: AGORA_REF,
-  });
-  assert.equal(res.sucesso, false);
-  assert.equal(res.bloqueadoTabelaIndisponivel, true);
-  assert.equal(res.alertas.some((a) => a.tipo === 'tabela_indisponivel' && a.bloqueante), true);
-}
-
-// 7. Pedido para daqui a 3 horas: bloqueado pela antecedência mínima
-{
-  const res = calcularPreco({
-    servicoId: 'transporte_agendado',
-    distanciaTrechoKm: 8,
-    dataSaida: '2026-11-23',
-    horaSaida: '11:00', // 3h após 08:00
-    agora: AGORA_REF,
-  });
-  assert.equal(res.sucesso, false);
-  assert.equal(res.bloqueadoAntecedencia, true);
-  assert.equal(res.alertas.some((a) => a.tipo === 'antecedencia' && a.bloqueante), true);
-}
-
-// Teste adicional: Madrugada (00:00 às 05:59) bloqueada
-{
-  const res = calcularPreco({
-    servicoId: 'transporte_agendado',
-    distanciaTrechoKm: 10,
-    dataSaida: '2026-11-24',
-    horaSaida: '03:30',
-    agora: AGORA_REF,
-  });
-  assert.equal(res.sucesso, false);
-  assert.equal(res.bloqueadoMadrugada, true);
-  assert.equal(res.alertas.some((a) => a.tipo === 'madrugada' && a.bloqueante), true);
-}
-
-console.log('Todos os 7 testes oficiais (+ madrugada e fronteira 11:30/11:31) passaram com sucesso!');
+console.log('Todos os testes de preço passaram.');

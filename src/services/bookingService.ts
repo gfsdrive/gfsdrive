@@ -299,6 +299,7 @@ export async function enviarAgendamentoAgenda(
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(corpo),
       redirect: 'follow',
+      credentials: 'omit', // evita erro com várias contas Google logadas
     });
     const json = (await res.json()) as { ok: boolean; erro?: string };
     if (json.ok) return { ok: true, inicio, fim };

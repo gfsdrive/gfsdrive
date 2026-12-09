@@ -216,15 +216,15 @@
     "step1Continue": "Continue with {{service}}",
     "step2Title": "Where should we pick you up?",
     "step2ServiceLabel": "Selected service",
-    "originLabel": "Pickup address or landmark",
-    "originPlaceholder": "e.g., Praia da Costa, Vila Velha or full street address",
-    "originError": "Please enter your pickup address or neighborhood.",
+    "originLabel": "Exact pickup address",
+    "originPlaceholder": "e.g. Rua Henrique Moscoso, 1000, Vila Velha",
+    "originError": "Pick the exact pickup address from the list (street and number or place name).",
     "nextDestination": "Next: Destination",
     "step3Title": "Where are you heading?",
     "leavingFrom": "Picking up from",
-    "destinationLabel": "Destination address or venue",
-    "destinationPlaceholder": "e.g., Vitória Airport, Shopping Vitória or full address",
-    "destinationError": "Please enter your destination.",
+    "destinationLabel": "Exact destination address",
+    "destinationPlaceholder": "e.g. Shopping Vitória or street and number",
+    "destinationError": "Pick the exact destination from the list (street and number or place name).",
     "demoTitle": "Demo mode (no Google Maps key active)",
     "demoHint": "Enter an approximate one-way distance in kilometers to test the fare calculation.",
     "demoDistanceLabel": "Approximate one-way distance (km)",
@@ -246,14 +246,14 @@
     "step5Title": "Your fare estimate",
     "calculating": "Calculating route and estimated fare...",
     "calculatingHint": "Just a moment while we check the driving distance.",
-    "routeError": "We could not calculate the route right now. Tap below and Gil will send your quote on WhatsApp.",
+    "routeError": "We couldn't calculate the price right now. You can still send your request and Gil will confirm the price.",
     "consultWhatsapp": "Request quote on WhatsApp",
     "estimatedFor": "Estimated fare for {{service}}",
     "consideredDistance": "Distance calculated",
     "oneWayDriveTime": "One-way driving time: approx. {{mins}} min",
     "bandApplied": "Rate tier",
-    "confirmationNotice": "Prices shown are estimates and subject to confirmation. Gil confirms with you on WhatsApp within {{hours}} hour.",
-    "confirmationNoticeShort": "Estimated fare, subject to confirmation. Gil confirms directly with you on WhatsApp.",
+    "confirmationNotice": "Estimated price, subject to confirmation. Gil will confirm with you by phone.",
+    "confirmationNoticeShort": "Estimated price, subject to confirmation. Gil will confirm with you by phone.",
     "typicalUses": "Typical uses: restaurants, grocery shopping, gym, doctor appointments and round trips with wait time.",
     "seeBreakdown": "See how we calculated this",
     "ruleLabel": "Applied rule",
@@ -266,19 +266,21 @@
       "firstHour": "First hour",
       "extraTime": "Additional time ({{count}} x 30 min)",
       "displacement": "Pickup dispatch fee ({{km}})",
-      "nightSurcharge": "Night surcharge (25%)",
-      "totalEstimated": "Estimated total"
+      "nightSurcharge": "Night surcharge (after 8 PM)",
+      "totalEstimated": "Estimated total",
+      "longTrip": "Ride longer than 1 hour",
+      "minimumApplied": "Minimum fare applied"
     },
     "changeSchedule": "Change schedule",
     "continueToBook": "Continue to book",
     "step6Title": "Your contact details",
-    "step6Hint": "When you tap the button below, your booking summary opens ready to send on WhatsApp.",
+    "step6Hint": "When you confirm, your request goes straight to Gil's calendar.",
     "clientNameLabel": "Your full name",
     "clientNamePlaceholder": "e.g., Ana Paula Souza",
     "clientNameError": "Please enter your name so Gil knows who is booking.",
-    "clientPhoneLabel": "Your phone or WhatsApp",
+    "clientPhoneLabel": "Your phone number (with area code)",
     "clientPhonePlaceholder": "+55 (27) 99891-4687",
-    "clientPhoneError": "Please enter a valid phone or WhatsApp number.",
+    "clientPhoneError": "Enter a Brazilian mobile number with area code, e.g. (27) 99999-9999.",
     "bookingForOther": "I am booking for someone else",
     "passengerNameLabel": "Passenger name",
     "passengerNamePlaceholder": "e.g., Helena Souza (mother)",
@@ -294,7 +296,7 @@
       "Bringing drinks for the cooler"
     ],
     "estimatedShort": "Estimated fare",
-    "sendWhatsApp": "Send booking via WhatsApp",
+    "sendWhatsApp": "Confirm booking",
     "backToResult": "Back to estimate",
     "copyMessage": "Copy booking summary",
     "copiedMessage": "Summary copied",
@@ -304,44 +306,52 @@
     "clearFieldAria": "Clear {{label}}",
     "searchingAddresses": "Searching Greater Vitória addresses...",
     "quickPlacesLabel": "Popular locations (tap to fill):",
-    "presetsOrigin": [
-      { "label": "Praia da Costa, Vila Velha", "address": "Praia da Costa, Vila Velha - ES", "lat": -20.3404, "lng": -40.2877 },
-      { "label": "Itapuã, Vila Velha", "address": "Praia de Itapuã, Vila Velha - ES", "lat": -20.3529, "lng": -40.2896 },
-      { "label": "Jardim Camburi, Vitória", "address": "Jardim Camburi, Vitória - ES", "lat": -20.2583, "lng": -40.2683 },
-      { "label": "Praia do Canto, Vitória", "address": "Praia do Canto, Vitória - ES", "lat": -20.2966, "lng": -40.2932 }
-    ],
+    "presetsOrigin": [],
     "presetsDestination": [
-      { "label": "Vitória Airport (VIX)", "address": "Aeroporto de Vitória (VIX), Goiabeiras, Vitória - ES", "lat": -20.2581, "lng": -40.2864 },
-      { "label": "Hospital Santa Rita", "address": "Hospital Santa Rita de Cássia, Maruípe, Vitória - ES", "lat": -20.2974, "lng": -40.3133 },
-      { "label": "Shopping Vitória", "address": "Shopping Vitória, Enseada do Suá, Vitória - ES", "lat": -20.3125, "lng": -40.2879 },
-      { "label": "Domingos Martins", "address": "Centro, Domingos Martins - ES", "lat": -20.3633, "lng": -40.6594 },
-      { "label": "Pedra Azul", "address": "Pedra Azul, Domingos Martins - ES", "lat": -20.3997, "lng": -41.0289 }
+      {
+        "label": "Vitória Airport (VIX)",
+        "address": "Aeroporto de Vitória (VIX), Goiabeiras, Vitória - ES",
+        "lat": -20.2581,
+        "lng": -40.2864
+      },
+      {
+        "label": "Hospital Santa Rita",
+        "address": "Hospital Santa Rita de Cássia, Maruípe, Vitória - ES",
+        "lat": -20.2974,
+        "lng": -40.3133
+      },
+      {
+        "label": "Shopping Vitória",
+        "address": "Shopping Vitória, Enseada do Suá, Vitória - ES",
+        "lat": -20.3125,
+        "lng": -40.2879
+      }
     ],
     "alerts": {
       "antecedencia": "To guarantee your booking, we require at least 6 hours' notice. For same-day rides, please message Gil directly.",
-      "madrugada": "For overnight hours between midnight and 6 AM, please message Gil directly.",
+      "madrugada": "Late-night ride: the price is agreed with Gil. You can send your request and he will confirm.",
       "tabela_indisponivel": "Rates for weekends and public holidays are confirmed directly with Gil via WhatsApp.",
-      "pernoite": "Overnight trips receive a custom quote directly with Gil.",
+      "pernoite": "Overnight trips are quoted individually. Send your request and Gil will confirm the price.",
       "mudanca_faixa": "Your schedule spans more than one rate tier. This fare is an estimate and will be confirmed by Gil.",
       "viagem_longa": "Extended trips over 8 hours require a schedule review for your comfort and safety. Gil will confirm with you.",
-      "noturno": "Includes a 25% surcharge after 10:00 PM",
-      "talkToGil": "Message Gil directly on WhatsApp"
+      "noturno": "Includes night surcharge (after 8 PM).",
+      "talkToGil": "Questions? Message us on WhatsApp"
     },
     "rules": {
       "pernoite": "Custom quote for overnight trip",
-      "madrugada": "Early-morning service arranged directly via WhatsApp",
+      "madrugada": "Late-night service: price to be confirmed by Gil",
       "tabela_indisponivel": "Weekend or holiday quote confirmed via WhatsApp",
-      "transporte_agendado": "Scheduled Ride (one-way: driven distance + dispatch fee)",
+      "transporte_agendado": "Scheduled Ride (one way: distance + pickup travel, with minimum fare)",
       "passeio": "Day Trip (up to 150 km total distance: time + dispatch fee only)",
       "viagem": "Regional Travel (over 150 km: full mileage + time + dispatch fee)",
-      "compromisso": "Round trip with wait time (mileage + first hour + 30-min blocks + dispatch fee)"
+      "compromisso": "Round trip with wait time (distance + first hour + 30-min blocks + pickup travel)"
     },
     "bands": {
       "dia_util_baixa": "Weekday, standard hours",
       "dia_util_alta": "Weekday, peak hours",
       "especial_baixa": "Weekend or holiday, standard hours",
       "especial_alta": "Weekend or holiday, peak hours",
-      "nightSuffix": ", After 10:00 PM: +25% surcharge"
+      "nightSuffix": ", after 8 PM (night surcharge)"
     },
     "summary": {
       "title": "Quote ticket",
@@ -362,7 +372,33 @@
       "expandTicket": "View full summary",
       "collapseTicket": "Close summary",
       "disclaimer": "Estimated fare, subject to confirmation."
-    }
+    },
+    "addressTooBroad": "This location is too broad. Please enter the street and number or the exact place name.",
+    "addressPickFromList": "Pick an option from the list to confirm the exact location.",
+    "addressConfirmed": "Location confirmed on the map",
+    "originComplementLabel": "Pickup details or landmark",
+    "originComplementPlaceholder": "e.g. Apt 302, building entrance on X street, across from the pharmacy",
+    "originComplementError": "Please add pickup details or a landmark.",
+    "clientEmailLabel": "Your email (optional)",
+    "clientEmailHint": "Add it to receive a calendar invite.",
+    "clientEmailError": "Enter a valid email or leave it blank.",
+    "consentLabel": "I authorize the use of my data only to make and confirm this booking.",
+    "consentError": "To continue, please check the data authorization box.",
+    "sending": "Booking your time slot...",
+    "bookingErrors": {
+      "horario_ocupado": "This time slot is already booked. Please choose another time.",
+      "antecedencia": "We require at least 6 hours notice. Please choose another time.",
+      "muitas_tentativas": "Too many attempts. Please wait a few minutes and try again.",
+      "campo_obrigatorio": "Some information is missing. Please check and try again.",
+      "nao_configurado": "Online booking is being set up. Please message Gil on WhatsApp.",
+      "generico": "We couldn't save your booking right now. Please try again shortly."
+    },
+    "successTitle": "Booking request received.",
+    "successText": "Gil will review the details and confirm with you by phone. Keep the summary below.",
+    "successEmailNote": "You will also receive an invite by email.",
+    "addToMyCalendar": "Add to my calendar",
+    "newBooking": "Make another booking",
+    "valueToConfirm": "Price to be confirmed"
   },
   "calloutBanner": {
     "text": "Know where you are going? Check your price now.",

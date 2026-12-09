@@ -21,6 +21,41 @@ interface AddressAutocompleteInputProps {
   errorMessage?: string;
 }
 
+const TIPOS_PRECISOS = new Set([
+  'street_address',
+  'premise',
+  'subpremise',
+  'establishment',
+  'point_of_interest',
+  'airport',
+  'hospital',
+  'shopping_mall',
+  'transit_station',
+  'bus_station',
+  'train_station',
+  'restaurant',
+  'school',
+  'university',
+  'church',
+  'stadium',
+  'lodging',
+  'store',
+  'health',
+  'doctor',
+  'pharmacy',
+  'gym',
+  'bank',
+]);
+
+/** Aceita só endereço com número ou estabelecimento/ponto específico. Recusa bairro, cidade, rua sem número, praia etc. */
+export function isLocalPreciso(place: google.maps.places.Place): boolean {
+  const comps = place.addressComponents || [];
+  const temNumero = comps.some((c) => c.types.includes('street_number'));
+  if (temNumero) return true;
+  const types = place.types || [];
+  return types.some((tp) => TIPOS_PRECISOS.has(tp));
+}
+
 const AutocompleteWithMaps: React.FC<AddressAutocompleteInputProps> = ({
   label,
   placeholder,
@@ -34,6 +69,7 @@ const AutocompleteWithMaps: React.FC<AddressAutocompleteInputProps> = ({
   const placesLib = useMapsLibrary('places');
   const [isOpen, setIsOpen] = useState(false);
   const [justSelected, setJustSelected] = useState(false);
+  const [localError, setLocalError] = useState('');
   const { suggestions, isLoading, resetSession } = useAutocompleteSuggestions(
     value,
     isOpen && !justSelected,
@@ -46,8 +82,17 @@ const AutocompleteWithMaps: React.FC<AddressAutocompleteInputProps> = ({
       try {
         const place = suggestion.placePrediction.toPlace();
         await place.fetchFields({
-          fields: ['formattedAddress', 'displayName', 'location'],
+          fields: ['formattedAddress', 'displayName', 'location', 'types', 'addressComponents'],
         });
+        if (!isLocalPreciso(place)) {
+          setJustSelected(true);
+          setIsOpen(false);
+          setLocalError(t('simulator.addressTooBroad'));
+          onChange(place.formattedAddress || suggestion.placePrediction.text.text || value, undefined);
+          resetSession();
+          return;
+        }
+        setLocalError('');
         const formatted =
           place.formattedAddress ||
           suggestion.placePrediction.text.text ||
@@ -98,6 +143,7 @@ const AutocompleteWithMaps: React.FC<AddressAutocompleteInputProps> = ({
           }}
           onChange={(e) => {
             setJustSelected(false);
+            setLocalError('');
             setIsOpen(true);
             onChange(e.target.value, undefined);
           }}
@@ -123,9 +169,9 @@ const AutocompleteWithMaps: React.FC<AddressAutocompleteInputProps> = ({
         )}
       </div>
 
-      {errorMessage && (
+      {(localError || errorMessage) && (
         <p role="alert" className="mt-2 text-base font-medium text-red-700">
-          {errorMessage}
+          {localError || errorMessage}
         </p>
       )}
 

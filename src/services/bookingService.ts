@@ -173,3 +173,137 @@ export async function registrarEEnviarAgendamento(payload: AgendamentoPayload): 
 
   return { whatsappUrl, mensagemTexto };
 }
+
+/* ===================== Agendamento direto na Google Agenda (Apps Script) ===================== */
+
+const AGENDA_URL = (import.meta.env.VITE_AGENDA_URL as string | undefined) || '';
+const AGENDA_TOKEN = (import.meta.env.VITE_AGENDA_TOKEN as string | undefined) || '';
+
+export function isAgendaConfigurada(): boolean {
+  return Boolean(AGENDA_URL && AGENDA_TOKEN);
+}
+
+export interface DadosAgenda {
+  payload: AgendamentoPayload;
+  origemLatLng?: { lat: number; lng: number };
+  destinoLatLng?: { lat: number; lng: number };
+  origemComplemento: string;
+  emailCliente: string;
+  consentimento: boolean;
+  honeypot: string;
+  duracaoTrajetoMin?: number;
+  deslocamentoKm?: number;
+}
+
+function pad(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+/** Data/hora local de Vila Velha (UTC-03:00, sem horário de verão) em ISO. */
+function isoBrasil(d: Date): string {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(
+    d.getMinutes()
+  )}:00-03:00`;
+}
+
+export function calcularJanelaEvento(
+  p: AgendamentoPayload,
+  duracaoTrajetoMin?: number
+): { inicio: Date; fim: Date } {
+  const [y, m, d] = p.dataSaida.split('-').map(Number);
+  const [hh, mm] = p.horaSaida.split(':').map(Number);
+  const inicio = new Date(y, m - 1, d, hh, mm, 0, 0);
+  let fim: Date;
+
+  if (!p.servico.temRetorno) {
+    const dur = Math.max(15, Math.ceil((duracaoTrajetoMin || 30) / 15) * 15);
+    fim = new Date(inicio.getTime() + dur * 60000);
+  } else if (p.horaRetorno) {
+    const [rh, rm] = p.horaRetorno.split(':').map(Number);
+    fim = new Date(y, m - 1, d, rh, rm, 0, 0);
+    if (fim <= inicio) fim = new Date(fim.getTime() + 24 * 3600000);
+    if (fim.getTime() - inicio.getTime() > 23 * 3600000) fim = new Date(inicio.getTime() + 23 * 3600000);
+  } else {
+    fim = new Date(inicio.getTime() + 60 * 60000);
+  }
+  return { inicio, fim };
+}
+
+export function linkGoogleAgendaCliente(params: {
+  titulo: string;
+  inicio: Date;
+  fim: Date;
+  local: string;
+  detalhes: string;
+}): string {
+  const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const q = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: params.titulo,
+    dates: `${fmt(params.inicio)}/${fmt(params.fim)}`,
+    location: params.local,
+    details: params.detalhes,
+  });
+  return `https://calendar.google.com/calendar/render?${q.toString()}`;
+}
+
+export async function enviarAgendamentoAgenda(
+  dados: DadosAgenda
+): Promise<{ ok: true; inicio: Date; fim: Date } | { ok: false; erro: string }> {
+  if (!isAgendaConfigurada()) return { ok: false, erro: 'nao_configurado' };
+
+  const p = dados.payload;
+  const tPt = i18n.getFixedT('pt-BR');
+  const { inicio, fim } = calcularJanelaEvento(p, dados.duracaoTrajetoMin);
+  const calc = p.calculo;
+  const ll = (v?: { lat: number; lng: number }) => (v ? `${v.lat},${v.lng}` : '');
+  const rotaLink =
+    dados.origemLatLng && dados.destinoLatLng
+      ? `https://www.google.com/maps/dir/?api=1&origin=${ll(dados.origemLatLng)}&destination=${ll(
+          dados.destinoLatLng
+        )}`
+      : '';
+
+  const corpo = {
+    token: AGENDA_TOKEN,
+    site: dados.honeypot,
+    servico: p.servico.id,
+    servicoNome: tPt(`services.items.${p.servico.id}.nomeCurto`),
+    inicio: isoBrasil(inicio),
+    fim: isoBrasil(fim),
+    origem: p.origem,
+    origemComplemento: dados.origemComplemento,
+    origemLatLng: ll(dados.origemLatLng),
+    destino: p.destino,
+    destinoComplemento: '',
+    destinoLatLng: ll(dados.destinoLatLng),
+    rotaLink,
+    distanciaKm: calc ? Number(calc.detalhamento.distanciaConsideradaKm.toFixed(1)) : p.distanciaKm,
+    kmDeslocamento: dados.deslocamentoKm ? Number(dados.deslocamentoKm.toFixed(1)) : 0,
+    faixa: calc ? tPt(`simulator.bands.${calc.detalhamento.faixaKey}`) : '',
+    valorEstimado: calc && calc.sucesso && calc.valorEstimado > 0 ? calc.valorEstimado : '',
+    detalhamento: montarMensagemWhatsApp({ ...p, lang: 'pt-BR' }),
+    alertas: calc ? calc.alertas.map((a) => tPt(`simulator.alerts.${a.tipo}`)) : [],
+    nome: p.nomeCliente.trim(),
+    telefone: p.telefoneCliente.trim(),
+    email: dados.emailCliente.trim(),
+    passageiroNome: p.agendandoParaOutraPessoa ? p.nomePassageiro?.trim() || '' : '',
+    passageiroTelefone: p.agendandoParaOutraPessoa ? p.telefonePassageiro?.trim() || '' : '',
+    observacoes: p.observacoes?.trim() || '',
+    consentimento: dados.consentimento,
+  };
+
+  try {
+    const res = await fetch(AGENDA_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(corpo),
+      redirect: 'follow',
+    });
+    const json = (await res.json()) as { ok: boolean; erro?: string };
+    if (json.ok) return { ok: true, inicio, fim };
+    return { ok: false, erro: json.erro || 'generico' };
+  } catch {
+    return { ok: false, erro: 'generico' };
+  }
+}

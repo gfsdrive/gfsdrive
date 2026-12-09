@@ -5,26 +5,14 @@ interface LogoProps {
   className?: string;
 }
 
-export const Logo: React.FC<LogoProps> = ({ variant = 'light', className = '' }) => {
-  const primaryColor = variant === 'light' ? 'text-white' : 'text-[var(--midnight)]';
-  const secondaryColor =
-    variant === 'light' ? 'text-[#E6E6E6]/85' : 'text-[var(--text-muted-on-light)]';
-  const accentColor =
-    variant === 'light' ? 'text-[var(--champagne)]' : 'text-[var(--champagne-on-light)]';
-
-  return (
-    <span className={`inline-flex items-baseline gap-2.5 whitespace-nowrap shrink-0 ${className}`}>
-      <span
-        className={`font-brand font-medium text-lg sm:text-xl tracking-[0.14em] leading-none ${accentColor}`}
-      >
-        GFS
-      </span>
-      <span className="h-3.5 w-px bg-[var(--titanium)]/55 self-center" aria-hidden="true" />
-      <span
-        className={`font-brand font-normal text-sm sm:text-base tracking-[0.06em] uppercase leading-none ${primaryColor}`}
-      >
-        Drive <span className={secondaryColor}>Service</span>
-      </span>
-    </span>
-  );
-};
+/** Logo oficial GFS Drive Service. "light" = para fundos escuros (dourada); "dark" = para fundos claros. */
+export const Logo: React.FC<LogoProps> = ({ variant = 'light', className = '' }) => (
+  <img
+    src={variant === 'light' ? '/img/logo-gfs-dourado.png' : '/img/logo-gfs-escuro.png'}
+    alt="GFS Drive Service"
+    width={1400}
+    height={618}
+    decoding="async"
+    className={`h-11 sm:h-12 w-auto shrink-0 select-none ${className}`}
+  />
+);

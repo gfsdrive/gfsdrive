@@ -80,11 +80,13 @@ export interface DetalhamentoCalculo {
   valorPrimeiraHora: number;
   blocosAdicionais30Min: number;
   valorTempoAdicional: number;
+  valorAcrescimoTempoTransporte: number;
   deslocamentoBaseKm: number;
   deslocamentoExcedenteKm: number;
   valorDeslocamento: number;
   percentualNoturnoAplicado: number;
   valorAdicionalNoturno: number;
+  minimoAplicado: boolean;
   dinamicaPrincipal: DinamicaCode;
   faixaKey: FaixaKey;
   temNoturno: boolean;
@@ -131,6 +133,9 @@ export function isFimDeSemanaOuFeriado(dateStr: string): {
   const localDate = new Date(y, (m || 1) - 1, d || 1);
   const day = localDate.getDay();
   const feriado = isFeriado(dateStr);
+  if (PRECOS.diasDeGreve.includes(dateStr)) {
+    return { especial: true, feriadoNome: 'Greve' };
+  }
 
   if (feriado.isFeriado) {
     return { especial: true, feriadoNome: feriado.nome };
@@ -143,30 +148,21 @@ export function isFimDeSemanaOuFeriado(dateStr: string): {
 
 export type BandKind = 'sem_atendimento' | 'baixa' | 'alta' | 'alta_noturna';
 
+function dentroDe(normalized: number, faixas: readonly (readonly [string, string])[]): boolean {
+  return faixas.some(([ini, fim]) => {
+    const start = timeStringToMinutes(ini);
+    const end = timeStringToMinutes(fim);
+    return normalized >= start && normalized <= end;
+  });
+}
+
 export function getBandAtMinute(minuteOfDay: number): BandKind {
   const normalized = ((minuteOfDay % 1440) + 1440) % 1440;
-
-  const isSemAtendimento = PRECOS.faixas.semAtendimentoSimulador.some(([ini, fim]) => {
-    const start = timeStringToMinutes(ini);
-    const end = timeStringToMinutes(fim);
-    return normalized >= start && normalized <= end;
-  });
-  if (isSemAtendimento) return 'sem_atendimento';
-
-  const nightStart = timeStringToMinutes(PRECOS.faixas.altaDemandaNoturna.inicio);
-  const nightEnd = timeStringToMinutes(PRECOS.faixas.altaDemandaNoturna.fim);
-  if (normalized >= nightStart && normalized <= nightEnd) {
-    return 'alta_noturna';
-  }
-
-  // Baixa demanda: intervalo inclusivo até o minuto final (11:30 inclusive; 11:31 inicia alta demanda)
-  const isBaixa = PRECOS.faixas.baixaDemanda.some(([ini, fim]) => {
-    const start = timeStringToMinutes(ini);
-    const end = timeStringToMinutes(fim);
-    return normalized >= start && normalized <= end;
-  });
-  if (isBaixa) return 'baixa';
-
+  if (dentroDe(normalized, PRECOS.faixas.semAtendimentoSimulador)) return 'sem_atendimento';
+  const nightStart = timeStringToMinutes(PRECOS.faixas.noturno.inicio);
+  const nightEnd = timeStringToMinutes(PRECOS.faixas.noturno.fim);
+  if (normalized >= nightStart && normalized <= nightEnd) return 'alta_noturna';
+  if (dentroDe(normalized, PRECOS.faixas.baixa)) return 'baixa';
   return 'alta';
 }
 
@@ -176,9 +172,7 @@ export function isAltaDemandaMinuto(minuteOfDay: number): boolean {
 }
 
 export function isNoturnoMinuto(minuteOfDay: number): boolean {
-  const normalized = ((minuteOfDay % 1440) + 1440) % 1440;
-  const nightStart = timeStringToMinutes(PRECOS.faixas.altaDemandaNoturna.inicio);
-  return normalized >= nightStart;
+  return getBandAtMinute(minuteOfDay) === 'alta_noturna';
 }
 
 export function getDinamicaMomento(
@@ -197,33 +191,15 @@ export function getDinamicaMomento(
   const { especial, feriadoNome } = isFimDeSemanaOuFeriado(dateStr);
   const band = getBandAtMinute(minuteOfDay);
   const alta = band === 'alta' || band === 'alta_noturna';
-  const noturno = band === 'alta_noturna';
-  const isSemAtendimento = band === 'sem_atendimento';
-
-  let dinamica: DinamicaCode;
-  let hd: HdCode;
-
-  if (!especial && !alta) {
-    dinamica = 'D1';
-    hd = 'HD1';
-  } else if (!especial && alta) {
-    dinamica = 'D2';
-    hd = 'HD2';
-  } else if (especial && !alta) {
-    dinamica = 'D3';
-    hd = 'HD3';
-  } else {
-    dinamica = 'D4';
-    hd = 'HD4';
-  }
-
+  const dinamica: DinamicaCode = especial ? (alta ? 'D4' : 'D3') : alta ? 'D2' : 'D1';
+  const hd: HdCode = especial ? (alta ? 'HD4' : 'HD3') : alta ? 'HD2' : 'HD1';
   return {
     dinamica,
     hd,
     band,
     isAltaDemanda: alta,
-    isNoturno: noturno,
-    isSemAtendimento,
+    isNoturno: band === 'alta_noturna',
+    isSemAtendimento: band === 'sem_atendimento',
     isEspecial: especial,
     feriadoNome,
   };
@@ -308,15 +284,6 @@ export function formatarHoraPorIdioma(timeStr: string, lang: 'pt-BR' | 'en'): st
   return timeStr;
 }
 
-function addDaysToDateStr(dateStr: string, days: number): string {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const dt = new Date(y, (m || 1) - 1, (d || 1) + days);
-  const yyyy = dt.getFullYear();
-  const mm = String(dt.getMonth() + 1).padStart(2, '0');
-  const dd = String(dt.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
-}
-
 export function isEnderecoBaseConfigurado(): boolean {
   const base = PRECOS.deslocamento.enderecoBase.trim().toUpperCase();
   return Boolean(base) && !base.startsWith('A DEFINIR');
@@ -329,29 +296,30 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
 
   const startMin = timeStringToMinutes(input.horaSaida);
   const infoInicio = getDinamicaMomento(input.dataSaida, startMin);
-  const valorKmDinamica = PRECOS.km[infoInicio.dinamica];
+
+  const tipoDia: 'util' | 'especial' = infoInicio.isEspecial ? 'especial' : 'util';
+  const faixa: 'baixa' | 'alta' = infoInicio.isAltaDemanda ? 'alta' : 'baixa';
+  const noturno = infoInicio.isNoturno;
+
+  // Valores base da dinâmica (sem o acréscimo noturno, que é somado à parte)
+  const kmBase = PRECOS.km[tipoDia][faixa];
+  const horaBase = PRECOS.hora[tipoDia][faixa];
+  const pctNoturnoKm = noturno ? PRECOS.noturno.acrescimoKm : 0;
+  const pctNoturnoHora = noturno ? PRECOS.noturno.acrescimoHora[tipoDia] : 0;
 
   const alertas: AlertaSimulacao[] = [];
   let bloqueadoAntecedencia = false;
   let bloqueadoMadrugada = false;
-  let bloqueadoTabelaIndisponivel = false;
   let bloqueadoPernoite = false;
 
   if (horasAntecedencia < PRECOS.antecedenciaMinimaHoras) {
     bloqueadoAntecedencia = true;
     alertas.push({ tipo: 'antecedencia', bloqueante: true });
   }
-
   if (infoInicio.isSemAtendimento) {
     bloqueadoMadrugada = true;
     alertas.push({ tipo: 'madrugada', bloqueante: true });
   }
-
-  if (!infoInicio.isSemAtendimento && valorKmDinamica <= 0) {
-    bloqueadoTabelaIndisponivel = true;
-    alertas.push({ tipo: 'tabela_indisponivel', bloqueante: true });
-  }
-
   if (input.retornoOutroDia) {
     bloqueadoPernoite = true;
     alertas.push({ tipo: 'pernoite', bloqueante: true });
@@ -368,141 +336,131 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
     Number((deslocamentoBaseKm - PRECOS.deslocamento.franquiaKm).toFixed(2))
   );
 
-  const retornoBloqueado = (regraKey: RegraKey): CalculoResultado => ({
-    sucesso: false,
-    valorEstimado: 0,
-    valorFormatado: formatarMoeda(0),
-    bloqueadoAntecedencia,
-    bloqueadoMadrugada,
-    bloqueadoTabelaIndisponivel,
-    bloqueadoPernoite,
-    cruzouFaixas: false,
-    alertas,
-    detalhamento: {
-      regraKey,
-      distanciaBaseKm: input.distanciaTrechoKm,
-      distanciaConsideradaKm: input.distanciaIdaVoltaKm ?? input.distanciaTrechoKm,
-      margemSegurancaKm: 0,
-      kmCobradosTrajeto: 0,
-      valorKmUnitario: valorKmDinamica,
-      valorTrajetoKm: 0,
-      horasTotais: 0,
-      valorPrimeiraHora: 0,
-      blocosAdicionais30Min: 0,
-      valorTempoAdicional: 0,
-      deslocamentoBaseKm,
-      deslocamentoExcedenteKm,
-      valorDeslocamento: 0,
-      percentualNoturnoAplicado: 0,
-      valorAdicionalNoturno: 0,
-      dinamicaPrincipal: infoInicio.dinamica,
-      faixaKey,
-      temNoturno: false,
-      feriadoNome: infoInicio.feriadoNome,
-    },
+  const detalhamentoVazio = (regraKey: RegraKey): DetalhamentoCalculo => ({
+    regraKey,
+    distanciaBaseKm: input.distanciaTrechoKm,
+    distanciaConsideradaKm: input.distanciaIdaVoltaKm ?? input.distanciaTrechoKm,
+    margemSegurancaKm: 0,
+    kmCobradosTrajeto: 0,
+    valorKmUnitario: kmBase,
+    valorTrajetoKm: 0,
+    horasTotais: 0,
+    valorPrimeiraHora: 0,
+    blocosAdicionais30Min: 0,
+    valorTempoAdicional: 0,
+    valorAcrescimoTempoTransporte: 0,
+    deslocamentoBaseKm,
+    deslocamentoExcedenteKm,
+    valorDeslocamento: 0,
+    percentualNoturnoAplicado: 0,
+    valorAdicionalNoturno: 0,
+    minimoAplicado: false,
+    dinamicaPrincipal: infoInicio.dinamica,
+    faixaKey,
+    temNoturno: noturno,
+    feriadoNome: infoInicio.feriadoNome,
   });
 
-  if (bloqueadoPernoite) return retornoBloqueado('pernoite');
-  if (bloqueadoMadrugada) return retornoBloqueado('madrugada');
-  if (bloqueadoTabelaIndisponivel) return retornoBloqueado('tabela_indisponivel');
+  const resultado = (
+    valorEstimado: number,
+    detalhamento: DetalhamentoCalculo,
+    cruzouFaixas: boolean,
+    sucesso: boolean
+  ): CalculoResultado => ({
+    sucesso,
+    valorEstimado,
+    valorFormatado: formatarMoeda(valorEstimado),
+    bloqueadoAntecedencia,
+    bloqueadoMadrugada,
+    bloqueadoTabelaIndisponivel: false,
+    bloqueadoPernoite,
+    cruzouFaixas,
+    alertas,
+    detalhamento,
+  });
 
-  const valorDeslocamento = Number((deslocamentoExcedenteKm * valorKmDinamica).toFixed(2));
+  if (bloqueadoPernoite) return resultado(0, detalhamentoVazio('pernoite'), false, false);
+  if (bloqueadoMadrugada) return resultado(0, detalhamentoVazio('madrugada'), false, false);
 
-  // Determinação de duração para checar cruzamento de faixas e minutos noturnos (22:00 às 23:59)
-  let duracaoParaAnaliseMin: number;
+  // Duração do serviço (para alerta de mudança de faixa e regras de tempo)
+  let duracaoMin: number;
   if (input.servicoId === 'transporte_agendado') {
     const km = Math.max(0, input.distanciaTrechoKm);
-    duracaoParaAnaliseMin = Math.max(
-      1,
-      Math.round(input.duracaoDeslocamentoMin ?? Math.max(10, km * 2))
-    );
+    duracaoMin = Math.max(1, Math.round(input.duracaoDeslocamentoMin ?? Math.max(10, km * 2)));
   } else {
     const endMinRaw = input.horaRetorno ? timeStringToMinutes(input.horaRetorno) : startMin + 60;
-    duracaoParaAnaliseMin =
+    duracaoMin =
       endMinRaw > startMin ? endMinRaw - startMin : Math.max(60, 1440 - startMin + endMinRaw);
   }
 
-  let minutosNoturnos = 0;
-  const bandasPresentes = new Set<'baixa' | 'alta'>();
-
-  for (let i = 0; i < duracaoParaAnaliseMin; i++) {
-    const m = startMin + i;
-    const dayOffset = Math.floor(m / 1440);
-    const dateAtMin = dayOffset === 0 ? input.dataSaida : addDaysToDateStr(input.dataSaida, dayOffset);
-    const info = getDinamicaMomento(dateAtMin, m);
-    bandasPresentes.add(info.isAltaDemanda ? 'alta' : 'baixa');
-    if (info.isNoturno) {
-      minutosNoturnos++;
-    }
+  const bandasPresentes = new Set<BandKind>();
+  for (let i = 0; i < duracaoMin; i++) {
+    bandasPresentes.add(getBandAtMinute(startMin + i));
   }
-
   const cruzouFaixas = bandasPresentes.size > 1;
-  if (cruzouFaixas) {
-    alertas.push({ tipo: 'mudanca_faixa', bloqueante: false });
-  }
+  if (cruzouFaixas) alertas.push({ tipo: 'mudanca_faixa', bloqueante: false });
+  if (noturno) alertas.push({ tipo: 'noturno', bloqueante: false });
 
-  const fracaoNoturna = duracaoParaAnaliseMin > 0 ? minutosNoturnos / duracaoParaAnaliseMin : 0;
-  const temNoturno = minutosNoturnos > 0;
-  if (temNoturno) {
-    alertas.push({ tipo: 'noturno', bloqueante: false });
-  }
+  const sucesso = !bloqueadoAntecedencia;
+  const valorDeslocamento = Number((deslocamentoExcedenteKm * kmBase).toFixed(2));
+  const pctNoturnoExibicao = Math.round(pctNoturnoKm * 100);
 
-  // 1) TRANSPORTE AGENDADO (só ida: km * D + taxa de deslocamento)
+  // 1) TRANSPORTE AGENDADO: km do trajeto + deslocamento (+ acréscimo se passar de 1h), com valor mínimo
   if (input.servicoId === 'transporte_agendado') {
     const km = Math.max(0, input.distanciaTrechoKm);
-    const valorTrajetoKm = Number((km * valorKmDinamica).toFixed(2));
-    const subtotalBase = valorTrajetoKm + valorDeslocamento;
-    const valorAdicionalNoturno = Number(
-      (subtotalBase * PRECOS.faixas.altaDemandaNoturna.acrescimo * fracaoNoturna).toFixed(2)
+    const valorTrajetoKm = Number((km * kmBase).toFixed(2));
+    const horasExcedentes =
+      duracaoMin > 60 ? Math.ceil((duracaoMin - 60) / 60) : 0;
+    const valorAcrescimoTempoTransporte = Number(
+      (horasExcedentes * PRECOS.transporteAcimaDeUmaHora.percentualDaHora * horaBase).toFixed(2)
     );
-    const valorEstimado = arredondarValorFinalParaCima(subtotalBase + valorAdicionalNoturno);
+    const valorAdicionalNoturno = Number(
+      (
+        (valorTrajetoKm + valorDeslocamento) * pctNoturnoKm +
+        valorAcrescimoTempoTransporte * pctNoturnoHora
+      ).toFixed(2)
+    );
+    const subtotal =
+      valorTrajetoKm + valorDeslocamento + valorAcrescimoTempoTransporte + valorAdicionalNoturno;
+    const minimo =
+      infoInicio.isEspecial || noturno ? PRECOS.minimo.especialOuNoturno : PRECOS.minimo.util;
+    const minimoAplicado = subtotal < minimo;
+    const valorEstimado = arredondarValorFinalParaCima(Math.max(minimo, subtotal));
 
-    return {
-      sucesso: !bloqueadoAntecedencia,
+    return resultado(
       valorEstimado,
-      valorFormatado: formatarMoeda(valorEstimado),
-      bloqueadoAntecedencia,
-      bloqueadoMadrugada: false,
-      bloqueadoTabelaIndisponivel: false,
-      bloqueadoPernoite: false,
-      cruzouFaixas,
-      alertas,
-      detalhamento: {
-        regraKey: 'transporte_agendado',
+      {
+        ...detalhamentoVazio('transporte_agendado'),
         distanciaBaseKm: km,
         distanciaConsideradaKm: km,
-        margemSegurancaKm: 0,
         kmCobradosTrajeto: km,
-        valorKmUnitario: valorKmDinamica,
+        valorKmUnitario: kmBase,
         valorTrajetoKm,
-        horasTotais: Number((duracaoParaAnaliseMin / 60).toFixed(2)),
-        valorPrimeiraHora: 0,
-        blocosAdicionais30Min: 0,
-        valorTempoAdicional: 0,
-        deslocamentoBaseKm,
-        deslocamentoExcedenteKm,
+        horasTotais: Number((duracaoMin / 60).toFixed(2)),
+        valorAcrescimoTempoTransporte,
         valorDeslocamento,
-        percentualNoturnoAplicado: Number(
-          (fracaoNoturna * PRECOS.faixas.altaDemandaNoturna.acrescimo * 100).toFixed(1)
-        ),
+        percentualNoturnoAplicado: pctNoturnoExibicao,
         valorAdicionalNoturno,
-        dinamicaPrincipal: infoInicio.dinamica,
-        faixaKey,
-        temNoturno,
-        feriadoNome: infoInicio.feriadoNome,
+        minimoAplicado,
       },
-    };
+      cruzouFaixas,
+      sucesso
+    );
   }
 
-  // Cálculo de tempo compartilhado entre Compromisso, Melhor Idade, Corporativo, Passeios e Viagens
-  const minutosCobrados = Math.max(PRECOS.tempoMinimoMinutos, duracaoParaAnaliseMin);
-  const minutosExcedentes = Math.max(0, minutosCobrados - PRECOS.tempoMinimoMinutos);
-  const blocosAdicionais = Math.ceil(minutosExcedentes / PRECOS.fracaoMinutos);
-  const valorPrimeiraHora = PRECOS.hora[infoInicio.hd];
-  const valorTempoAdicional = Number((blocosAdicionais * PRECOS.valorFracao).toFixed(2));
+  // Tempo (Compromisso, Melhor Idade, Corporativo, Passeios e Viagens)
+  const minutosCobrados = Math.max(PRECOS.tempoMinimoMinutos, duracaoMin);
+  const blocosAdicionais = Math.ceil(
+    Math.max(0, minutosCobrados - PRECOS.tempoMinimoMinutos) / PRECOS.fracaoMinutos
+  );
+  const valorPrimeiraHora = horaBase;
+  const valorTempoAdicional = Number(
+    (blocosAdicionais * horaBase * PRECOS.fracaoDoValorHora).toFixed(2)
+  );
+  const valorTempo = valorPrimeiraHora + valorTempoAdicional;
   const horasTotais = Number((minutosCobrados / 60).toFixed(2));
 
-  // 5 & 6) PASSEIOS E VIAGENS
+  // 5) PASSEIOS E VIAGENS
   if (input.servicoId === 'passeios_viagens') {
     const kmIdaVoltaBase = Math.max(0, input.distanciaIdaVoltaKm ?? input.distanciaTrechoKm * 2);
     const aplicarMargem = input.aplicarMargemPasseio !== false;
@@ -510,101 +468,75 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
       ? Number((kmIdaVoltaBase * (1 + PRECOS.arredondamentoDistanciaPasseioViagem)).toFixed(1))
       : kmIdaVoltaBase;
     const margemKm = Number(Math.max(0, kmComMargem - kmIdaVoltaBase).toFixed(1));
-
     const isPasseio = kmComMargem <= PRECOS.passeio.limiteKm;
 
-    if (!isPasseio && duracaoParaAnaliseMin / 60 > PRECOS.viagem.alertaAcimaDeHoras) {
+    if (!isPasseio && duracaoMin / 60 > PRECOS.viagem.alertaAcimaDeHoras) {
       alertas.push({ tipo: 'viagem_longa', bloqueante: false });
     }
 
-    // Passeio (<= 150 km): primeiros 150 km incluídos (0 km cobrado). Viagem (> 150 km): TODOS os km cobrados.
     const kmCobradosTrajeto = isPasseio ? 0 : kmComMargem;
-    const valorTrajetoKm = Number((kmCobradosTrajeto * valorKmDinamica).toFixed(2));
-    const subtotalBase = valorPrimeiraHora + valorTempoAdicional + valorTrajetoKm + valorDeslocamento;
+    const valorTrajetoKm = Number((kmCobradosTrajeto * kmBase).toFixed(2));
     const valorAdicionalNoturno = Number(
-      (subtotalBase * PRECOS.faixas.altaDemandaNoturna.acrescimo * fracaoNoturna).toFixed(2)
+      ((valorTrajetoKm + valorDeslocamento) * pctNoturnoKm + valorTempo * pctNoturnoHora).toFixed(2)
     );
-    const valorEstimado = arredondarValorFinalParaCima(subtotalBase + valorAdicionalNoturno);
+    const valorEstimado = arredondarValorFinalParaCima(
+      valorTempo + valorTrajetoKm + valorDeslocamento + valorAdicionalNoturno
+    );
 
-    return {
-      sucesso: !bloqueadoAntecedencia,
+    return resultado(
       valorEstimado,
-      valorFormatado: formatarMoeda(valorEstimado),
-      bloqueadoAntecedencia,
-      bloqueadoMadrugada: false,
-      bloqueadoTabelaIndisponivel: false,
-      bloqueadoPernoite: false,
-      cruzouFaixas,
-      alertas,
-      detalhamento: {
-        regraKey: isPasseio ? 'passeio' : 'viagem',
+      {
+        ...detalhamentoVazio(isPasseio ? 'passeio' : 'viagem'),
         distanciaBaseKm: kmIdaVoltaBase,
         distanciaConsideradaKm: kmComMargem,
         margemSegurancaKm: margemKm,
         kmCobradosTrajeto,
-        valorKmUnitario: valorKmDinamica,
+        valorKmUnitario: kmBase,
         valorTrajetoKm,
         horasTotais,
         valorPrimeiraHora,
         blocosAdicionais30Min: blocosAdicionais,
         valorTempoAdicional,
-        deslocamentoBaseKm,
-        deslocamentoExcedenteKm,
         valorDeslocamento,
-        percentualNoturnoAplicado: Number(
-          (fracaoNoturna * PRECOS.faixas.altaDemandaNoturna.acrescimo * 100).toFixed(1)
-        ),
+        percentualNoturnoAplicado: pctNoturnoExibicao,
         valorAdicionalNoturno,
-        dinamicaPrincipal: infoInicio.dinamica,
-        faixaKey,
-        temNoturno,
-        feriadoNome: infoInicio.feriadoNome,
       },
-    };
+      cruzouFaixas,
+      sucesso
+    );
   }
 
-  // 2, 3 e 4) COMPROMISSO AGENDADO, MELHOR IDADE, CORPORATIVO
+  // 2, 3 e 4) COMPROMISSO, MELHOR IDADE, CORPORATIVO
   const kmIdaVolta = Math.max(0, input.distanciaIdaVoltaKm ?? input.distanciaTrechoKm * 2);
-  const valorTrajetoKm = Number((kmIdaVolta * valorKmDinamica).toFixed(2));
-  const subtotalBase = valorTrajetoKm + valorPrimeiraHora + valorTempoAdicional + valorDeslocamento;
-  const valorAdicionalNoturno = Number(
-    (subtotalBase * PRECOS.faixas.altaDemandaNoturna.acrescimo * fracaoNoturna).toFixed(2)
+  const valorKmUnitario = Number(
+    (kmBase * (1 + PRECOS.acrescimoKmServicoPorHora[tipoDia][faixa])).toFixed(4)
   );
-  const valorEstimado = arredondarValorFinalParaCima(subtotalBase + valorAdicionalNoturno);
+  const valorTrajetoKm = Number((kmIdaVolta * valorKmUnitario).toFixed(2));
+  const valorAdicionalNoturno = Number(
+    ((valorTrajetoKm + valorDeslocamento) * pctNoturnoKm + valorTempo * pctNoturnoHora).toFixed(2)
+  );
+  const valorEstimado = arredondarValorFinalParaCima(
+    valorTempo + valorTrajetoKm + valorDeslocamento + valorAdicionalNoturno
+  );
 
-  return {
-    sucesso: !bloqueadoAntecedencia,
+  return resultado(
     valorEstimado,
-    valorFormatado: formatarMoeda(valorEstimado),
-    bloqueadoAntecedencia,
-    bloqueadoMadrugada: false,
-    bloqueadoTabelaIndisponivel: false,
-    bloqueadoPernoite: false,
-    cruzouFaixas,
-    alertas,
-    detalhamento: {
-      regraKey: 'compromisso',
+    {
+      ...detalhamentoVazio('compromisso'),
       distanciaBaseKm: input.distanciaTrechoKm,
       distanciaConsideradaKm: kmIdaVolta,
-      margemSegurancaKm: 0,
       kmCobradosTrajeto: kmIdaVolta,
-      valorKmUnitario: valorKmDinamica,
+      valorKmUnitario,
       valorTrajetoKm,
       horasTotais,
       valorPrimeiraHora,
       blocosAdicionais30Min: blocosAdicionais,
       valorTempoAdicional,
-      deslocamentoBaseKm,
-      deslocamentoExcedenteKm,
       valorDeslocamento,
-      percentualNoturnoAplicado: Number(
-        (fracaoNoturna * PRECOS.faixas.altaDemandaNoturna.acrescimo * 100).toFixed(1)
-      ),
+      percentualNoturnoAplicado: pctNoturnoExibicao,
       valorAdicionalNoturno,
-      dinamicaPrincipal: infoInicio.dinamica,
-      faixaKey,
-      temNoturno,
-      feriadoNome: infoInicio.feriadoNome,
     },
-  };
+    cruzouFaixas,
+    sucesso
+  );
 }

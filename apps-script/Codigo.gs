@@ -23,11 +23,11 @@ const CONFIG = {
   LIMITE_PEDIDOS: 3,
 
   CORES: {
-    transporte: CalendarApp.EventColor.BLUE,
+    transporte_agendado: CalendarApp.EventColor.BLUE,
     compromisso: CalendarApp.EventColor.GREEN,
-    'melhor-idade': CalendarApp.EventColor.MAUVE,
+    melhor_idade: CalendarApp.EventColor.MAUVE,
     corporativo: CalendarApp.EventColor.GRAY,
-    passeios: CalendarApp.EventColor.ORANGE,
+    passeios_viagens: CalendarApp.EventColor.ORANGE,
   },
 };
 
@@ -74,12 +74,12 @@ function doPost(e) {
     for (const c of obrig) {
       if (!d[c]) return json_({ ok: false, erro: 'campo_obrigatorio', campo: c });
     }
-    if (!d.consentimento) return json_({ ok: false, erro: 'sem_consentimento' });
+    if (!d.consentimento) return json_({ ok: false, erro: 'campo_obrigatorio', campo: 'consentimento' });
 
     const inicio = new Date(d.inicio);
     const fim = new Date(d.fim);
-    if (isNaN(inicio) || isNaN(fim) || fim <= inicio) return json_({ ok: false, erro: 'horario_invalido' });
-    if (fim - inicio > 24 * 60 * 60 * 1000) return json_({ ok: false, erro: 'duracao_invalida' });
+    if (isNaN(inicio) || isNaN(fim) || fim <= inicio) return json_({ ok: false, erro: 'campo_obrigatorio', campo: 'horario' });
+    if (fim - inicio > 24 * 60 * 60 * 1000) return json_({ ok: false, erro: 'campo_obrigatorio', campo: 'duracao' });
     if (inicio.getTime() - Date.now() < CONFIG.ANTECEDENCIA_HORAS * 3600000) {
       return json_({ ok: false, erro: 'antecedencia' });
     }
@@ -107,7 +107,7 @@ function doPost(e) {
       d.alertas && d.alertas.length ? 'ALERTAS: ' + d.alertas.join(' / ') : '',
       '',
       'CLIENTE: ' + d.nome,
-      'TELEFONE: ' + d.telefone + '  (WhatsApp: https://wa.me/' + String(d.telefone).replace(/\D/g, '') + ')',
+      'TELEFONE: ' + d.telefone + '  (WhatsApp: https://wa.me/55' + String(d.telefone).replace(/\D/g, '').replace(/^55/, '') + ')',
       d.email ? 'E-MAIL: ' + d.email : '',
       d.passageiroNome ? 'PASSAGEIRO: ' + d.passageiroNome + ' ' + (d.passageiroTelefone || '') : '',
       '',

@@ -57,7 +57,7 @@ export const PRECOS = {
 
   /** Deslocamento do ponto base do Gil até o embarque */
   deslocamento: {
-    enderecoBase: 'A DEFINIR (endereço base do Gil em Vila Velha)',
+    enderecoBase: 'Av. Antônio Gil Veloso, 440 - Praia da Costa, Vila Velha - ES',
     franquiaKm: 1.5, // carência
   },
 

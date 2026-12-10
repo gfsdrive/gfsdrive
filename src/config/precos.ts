@@ -37,13 +37,13 @@ export const PRECOS = {
   /** Valor da hora */
   hora: {
     util: { baixa: 45.0, alta: 60.0 },
-    especial: { baixa: 65.0, alta: 80.0 }, // especial.baixa: PROVISÓRIO (não consta na tabela). CONFIRMAR
+    especial: { baixa: 60.0, alta: 80.0 },
   },
 
   /** Serviços cobrados por hora: acréscimo sobre o valor do km da dinâmica */
   acrescimoKmServicoPorHora: {
     util: { baixa: 0.2, alta: 0.4 },
-    especial: { baixa: 0.2, alta: 0.4 }, // especial.baixa: PROVISÓRIO. CONFIRMAR
+    especial: { baixa: 0.3, alta: 0.4 },
   },
 
   /** A partir das 20h */
@@ -69,6 +69,17 @@ export const PRECOS = {
   fracaoMinutos: 30,
   /** Cada 30 min após a 1ª hora = esta fração do valor da hora da dinâmica */
   fracaoDoValorHora: 0.5,
+
+  /**
+   * Passeios e Viagens: hora trabalhada + km percorrido (sem tabela de alta/baixa demanda).
+   * Fora do horário 06:00 às 18:00: acréscimo sobre o valor total.
+   */
+  passeiosViagens: {
+    hora: { util: 60.0, especial: 80.0 },
+    km: { util: 3.0, especial: 4.0 },
+    horario: { inicio: '06:00', fim: '18:00' },
+    acrescimoForaHorario: { util: 0.3, especial: 0.4 },
+  },
 
   passeio: { limiteKm: 150 },
   viagem: { acimaDeKm: 150, alertaAcimaDeHoras: 8 },

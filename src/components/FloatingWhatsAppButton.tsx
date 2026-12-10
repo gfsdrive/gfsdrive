@@ -158,7 +158,7 @@ export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({ 
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 min-h-[48px] px-3 inline-flex items-center justify-center gap-2 border border-white/30 active:bg-white/10 text-white font-medium text-base rounded-[4px] whitespace-nowrap"
+            className="flex-1 min-w-0 min-h-[60px] px-2 inline-flex items-center justify-center gap-1.5 border border-white/40 active:bg-white/10 text-white font-semibold text-base rounded-[10px] whitespace-nowrap"
           >
             <MessageCircle className="w-4 h-4 text-[var(--champagne)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{t('mobileBar.whatsapp')}</span>

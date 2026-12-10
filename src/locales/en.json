@@ -10,16 +10,17 @@
   "media": {
     "carroOrlaAlt": "Brand-new electric SUV parked along the Vila Velha oceanfront with the sea and Third Bridge in the morning light",
     "carroOrlaFallback": "Electric SUV along the Vila Velha coast",
-    "melhorIdadeAlt": "Private chauffeur holding the car door open to assist a comfortable boarding on a tree-lined street",
+    "melhorIdadeAlt": "Driver helping an elderly woman out of the car",
     "melhorIdadeFallback": "Door-to-door assisted boarding",
-    "interiorAlt": "Rear passenger view showing spacious seating, panoramic glass roof, media display and an iced cooler ready for passengers",
+    "interiorAlt": "Spacious back seat of an electric car with cooler and infotainment screen",
     "interiorFallback": "Spacious interior with iced cooler and media screen",
     "portaMalasAlt": "Open electric SUV trunk with grocery bags and a folded lightweight wheelchair neatly stowed",
     "portaMalasFallback": "Ample luggage space for bags, groceries or a folding wheelchair",
-    "pedraAzulAlt": "Electric SUV driving up a scenic Atlantic forest mountain road toward Pedra Azul in late afternoon sun",
+    "pedraAzulAlt": "Electric car on a mountain road with a rock formation behind",
     "pedraAzulFallback": "Day trips to Domingos Martins, Pedra Azul and the Espírito Santo coast",
-    "executivoAlt": "Dark petrol electric SUV parked at a quiet boutique hotel limestone entrance at dusk",
-    "executivoFallback": "Executive chauffeur arrival by appointment"
+    "executivoAlt": "Driver waiting beside the car at a clinic entrance",
+    "executivoFallback": "Executive chauffeur arrival by appointment",
+    "carroDestaqueAlt": "Electric SUV on the seafront at sunset (illustrative image)"
   },
   "nav": {
     "homeAria": "GFS Drive Service home page",
@@ -36,7 +37,8 @@
     "tamanhoLetra": "Text size",
     "diminuirLetra": "Decrease text size",
     "aumentarLetra": "Increase text size",
-    "idiomaLabel": "Language"
+    "idiomaLabel": "Language",
+    "carro": "The car"
   },
   "hero": {
     "eyebrow": "Private chauffeur by appointment · Vila Velha & Vitória, Brazil",
@@ -92,20 +94,22 @@
     "brandNewValue": "0",
     "brandNewUnit": "km",
     "brandNewLabel": "Brand-new car",
-    "advanceValue": "6",
-    "advanceUnit": "h",
-    "advanceLabel": "Advance booking"
+    "advanceValue": "1",
+    "advanceUnit": "driver",
+    "advanceLabel": "Direct service with Gil, from start to finish"
   },
   "blocks": {
-    "interiorTitle": "Premium interior",
-    "interiorText": "Spacious rear seating with cupholders, wireless media pairing for your own playlist and an iced cooler ready for your preferred drinks.",
-    "waitingTitle": "Drop-off, wait and return",
-    "waitingText": "With Round Trip with Wait Time, Gil drives you to your appointment, exam or dinner, waits as long as agreed and brings you safely back home.",
+    "interiorTitle": "Comfort in the back seat",
+    "interiorText": "Plenty of room, cup holders, a cooler with ice for your drink and your music playing from your phone.",
+    "waitingTitle": "Round trip with wait",
+    "waitingText": "Gil takes you to your appointment, exam or dinner, waits the agreed time and brings you back.",
     "seniorTitle": "Senior Care Rides",
-    "seniorText": "Patient door-to-door boarding help, whisper-quiet electric comfort, unhurried waiting and generous trunk space for groceries or a folding wheelchair.",
+    "seniorText": "Help getting in and out of the car, smooth driving and unhurried waiting. Fits a folding wheelchair.",
     "seniorCta": "This is for me",
     "tripsTitle": "Day Trips & Travel",
-    "tripsText": "Dedicated full-day chauffeur to Domingos Martins, Pedra Azul, Venda Nova do Imigrante and beaches across Espírito Santo, strictly by appointment."
+    "tripsText": "A driver all day for Domingos Martins, Pedra Azul, Venda Nova do Imigrante and the coast.",
+    "eyebrow": "Why GFS",
+    "sectionTitle": "Comfort and care on every ride"
   },
   "dotNav": {
     "label": "Section navigation",
@@ -278,14 +282,14 @@
     "clientNameLabel": "Your full name",
     "clientNamePlaceholder": "e.g., Ana Paula Souza",
     "clientNameError": "Please enter your name so Gil knows who is booking.",
-    "clientPhoneLabel": "Your phone number (with area code)",
+    "clientPhoneLabel": "Your WhatsApp number (with area code)",
     "clientPhonePlaceholder": "+55 (27) 99891-4687",
-    "clientPhoneError": "Enter a Brazilian mobile number with area code, e.g. (27) 99999-9999.",
+    "clientPhoneError": "Enter your WhatsApp number with area code, e.g. (27) 99999-9999.",
     "bookingForOther": "I am booking for someone else",
     "passengerNameLabel": "Passenger name",
     "passengerNamePlaceholder": "e.g., Helena Souza (mother)",
     "passengerNameError": "Please enter the passenger's name.",
-    "passengerPhoneLabel": "Passenger phone number",
+    "passengerPhoneLabel": "WhatsApp of the passenger",
     "passengerPhonePlaceholder": "+55 (27) 99999-9999",
     "passengerPhoneError": "Please enter the passenger's phone number.",
     "notesLabel": "Notes (optional)",
@@ -394,7 +398,7 @@
       "generico": "We couldn't save your booking right now. Please try again shortly."
     },
     "successTitle": "Booking request received.",
-    "successText": "Gil will review the details and confirm with you by phone. Keep the summary below.",
+    "successText": "Gil will review the details and confirm with you on WhatsApp. Keep the summary below.",
     "successEmailNote": "You will also receive an invite by email.",
     "addToMyCalendar": "Add to my calendar",
     "newBooking": "Make another booking",
@@ -437,7 +441,7 @@
       {
         "num": "01",
         "titulo": "Choose your service and time.",
-        "desc": "Use the quote simulator on this page or message us on WhatsApp."
+        "desc": "Use the quote simulator on this page or message us on WhatsApp. Book at least 6 hours in advance."
       },
       {
         "num": "02",
@@ -599,5 +603,37 @@
     "notesNone": "None",
     "fallbackGreeting": "Hi Gil. I would like to request a quote via GFS Drive Service.",
     "toBeInformed": "To be provided"
+  },
+  "car": {
+    "eyebrow": "The car",
+    "title": "Meet the BYD Yuan Plus",
+    "text": "A brand-new 100% electric SUV, chosen so you can ride in comfort, quiet and safety.",
+    "caption": "Illustrative image.",
+    "items": [
+      {
+        "titulo": "100% electric",
+        "texto": "Quiet, no fuel smell and no vibration."
+      },
+      {
+        "titulo": "5 seats",
+        "texto": "A roomy, comfortable back seat."
+      },
+      {
+        "titulo": "Large trunk",
+        "texto": "Fits luggage, shopping and a folding wheelchair."
+      },
+      {
+        "titulo": "Touchscreen",
+        "texto": "Connect your phone and play your music."
+      },
+      {
+        "titulo": "Blade battery",
+        "texto": "BYD's battery technology, built to last."
+      },
+      {
+        "titulo": "Air conditioning",
+        "texto": "A pleasant temperature from start to finish."
+      }
+    ]
   }
 }

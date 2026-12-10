@@ -703,7 +703,7 @@ export const RollingElectricCar: React.FC<RollingElectricCarProps> = ({
                   key={spot.id}
                   type="button"
                   onClick={() => handleToggleHotspot(spot.id)}
-                  className={`relative py-1 text-xs uppercase tracking-[0.12em] transition-colors inline-flex items-center gap-1.5 ${
+                  className={`relative py-1.5 text-sm font-medium transition-colors inline-flex items-center gap-1.5 ${
                     isSelected
                       ? 'text-[var(--champagne)] font-medium'
                       : 'text-[#E6E6E6]/75 hover:text-white'
@@ -727,7 +727,7 @@ export const RollingElectricCar: React.FC<RollingElectricCarProps> = ({
               type="button"
               onClick={handleToggleLights}
               aria-pressed={lightsPinnedOn}
-              className={`py-1 text-xs uppercase tracking-[0.12em] transition-colors inline-flex items-center gap-2 ${
+              className={`py-1.5 text-sm font-medium transition-colors inline-flex items-center gap-2 ${
                 lightsPinnedOn
                   ? 'text-white font-medium'
                   : 'text-[#E6E6E6]/75 hover:text-white'

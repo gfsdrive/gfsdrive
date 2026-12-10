@@ -346,13 +346,12 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
       };
     });
   }, [i18n.language, t]);
-  const [emailCliente, setEmailCliente] = useState<string>('');
+  const emailCliente = '';
   const [consentimento, setConsentimento] = useState<boolean>(false);
   const [honeypot, setHoneypot] = useState<string>('');
   const [enviando, setEnviando] = useState<boolean>(false);
   const [erroEnvioKey, setErroEnvioKey] = useState<string>('');
   const [sucessoAgenda, setSucessoAgenda] = useState<{ inicio: Date; fim: Date } | null>(null);
-  const emailId = useId();
   const [mobileTicketExpanded, setMobileTicketExpanded] = useState<boolean>(false);
 
   const dateInputId = useId();
@@ -617,9 +616,6 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
       if (pDigits.length < 10) {
         errors.telefonePassageiro = 'simulator.passengerPhoneError';
       }
-    }
-    if (emailCliente.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailCliente.trim())) {
-      errors.emailCliente = 'simulator.clientEmailError';
     }
     if (!consentimento) {
       errors.consentimento = 'simulator.consentError';
@@ -1241,13 +1237,13 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
                       setStepErrorKey('');
                       setStep(2);
                     }}
-                    className={`w-full text-left p-4 sm:p-5 rounded-[4px] border transition-all flex items-start justify-between gap-4 ${
+                    className={`w-full text-left p-4 sm:p-5 rounded-[10px] border transition-all flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4 ${
                       selected
                         ? 'bg-white border-[var(--champagne)] shadow-[0_0_0_1px_var(--champagne),0_10px_28px_rgba(194,164,114,0.18)]'
                         : 'bg-white/75 hover:bg-white border-[var(--border-light)] hover:border-[var(--titanium)]'
                     }`}
                   >
-                    <div className="flex items-start gap-3.5">
+                    <div className="flex items-start gap-3.5 min-w-0">
                       <IconComp
                         className={`w-7 h-7 shrink-0 mt-0.5 transition-colors ${
                           selected ? 'text-[var(--champagne-on-light)]' : 'text-[var(--steel)]'
@@ -1266,7 +1262,7 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
                     </div>
 
                     <span
-                      className={`shrink-0 self-center min-h-[44px] px-3.5 inline-flex items-center gap-1.5 rounded-[8px] text-base font-semibold transition-colors ${
+                      className={`shrink-0 self-stretch sm:self-center min-h-[48px] px-4 inline-flex items-center justify-center gap-1.5 rounded-[8px] text-base font-semibold transition-colors ${
                         selected
                           ? 'bg-[var(--midnight)] text-white'
                           : 'bg-[var(--champagne)] text-[var(--midnight)]'
@@ -1340,10 +1336,12 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
               </div>
             )}
 
-            {mapsAvailable && hasValidRouteText && (
+            {/* Mapa da rota só aparece depois que os dois endereços exatos foram escolhidos
+                (antes recalculava a rota a cada letra digitada e travava a tela) */}
+            {mapsAvailable && origemLatLng && destinoLatLng && (
               <RoutePreviewMap
-                origin={origemLatLng ?? origem}
-                destination={destinoLatLng ?? destino}
+                origin={origemLatLng}
+                destination={destinoLatLng}
                 originLatLng={origemLatLng}
                 destinationLatLng={destinoLatLng}
               />
@@ -1807,29 +1805,6 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
               className="hidden"
             />
 
-            <div>
-              <label htmlFor={emailId} className="block text-base font-medium text-[var(--midnight)] mb-2">
-                {t('simulator.clientEmailLabel')}
-              </label>
-              <input
-                id={emailId}
-                type="email"
-                value={emailCliente}
-                onChange={(e) => {
-                  setEmailCliente(e.target.value);
-                  setFormErrorKeys((prev) => ({ ...prev, emailCliente: '' }));
-                }}
-                autoComplete="email"
-                aria-invalid={Boolean(formErrorKeys.emailCliente)}
-                className="w-full min-h-[56px] px-4 py-3 text-lg bg-white text-[var(--midnight)] border border-[var(--border-light)] focus:border-[var(--midnight)] focus:outline-none rounded-[4px]"
-              />
-              <p className="mt-1.5 text-sm text-[var(--text-muted-on-light)]">{t('simulator.clientEmailHint')}</p>
-              {formErrorKeys.emailCliente && (
-                <p role="alert" className="mt-1.5 text-base font-medium text-red-700">
-                  {t(formErrorKeys.emailCliente)}
-                </p>
-              )}
-            </div>
 
             <div>
               <label className="flex items-start gap-3.5 cursor-pointer select-none">
@@ -1859,7 +1834,6 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
                 >
                   <p className="font-brand font-medium text-xl">{t('simulator.successTitle')}</p>
                   <p className="text-base">{t('simulator.successText')}</p>
-                  {emailCliente.trim() && <p className="text-base">{t('simulator.successEmailNote')}</p>}
                   <div className="flex flex-col sm:flex-row gap-3 pt-1">
                     <a
                       href={linkGoogleAgendaCliente({
@@ -1939,7 +1913,7 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
             aria-expanded={mobileTicketExpanded}
             className="text-left flex-1 min-w-0"
           >
-            <span className="text-[11px] uppercase tracking-[0.14em] text-[var(--champagne)] flex items-center gap-1">
+            <span className="text-sm font-semibold text-[var(--champagne)] flex items-center gap-1">
               <span>{t('simulator.summary.estimatedTotal')}</span>
               {mobileTicketExpanded ? (
                 <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />

@@ -10,16 +10,17 @@
   "media": {
     "carroOrlaAlt": "Carro elétrico 0 km estacionado na orla de Vila Velha com o mar e a Terceira Ponte ao fundo durante a manhã",
     "carroOrlaFallback": "Carro elétrico na orla de Vila Velha com vista para o mar",
-    "melhorIdadeAlt": "Motorista particular segurando a porta para auxiliar o embarque confortável em carro elétrico na rua arborizada",
+    "melhorIdadeAlt": "Motorista ajudando uma senhora a sair do carro",
     "melhorIdadeFallback": "Embarque assistido na porta de casa",
-    "interiorAlt": "Visão a partir do banco de trás com amplo espaço, teto panorâmico, tela multimídia e cooler com gelo",
+    "interiorAlt": "Banco de trás espaçoso de carro elétrico com cooler e tela multimídia",
     "interiorFallback": "Interior espaçoso com cooler com gelo e multimídia",
     "portaMalasAlt": "Porta-malas aberto de SUV elétrico com sacolas de compras e cadeira de rodas dobrável acomodada",
     "portaMalasFallback": "Porta-malas amplo para compras, malas ou cadeira de rodas",
-    "pedraAzulAlt": "Carro elétrico seguindo por estrada cercada de mata rumo às montanhas de Pedra Azul no fim da tarde",
+    "pedraAzulAlt": "Carro elétrico em estrada de serra com montanha de pedra ao fundo",
     "pedraAzulFallback": "Viagens para Domingos Martins, Pedra Azul e litoral capixaba",
-    "executivoAlt": "SUV elétrico estacionado diante da entrada iluminada de hotel em fim de tarde",
-    "executivoFallback": "Atendimento executivo e recepção com hora marcada"
+    "executivoAlt": "Motorista esperando ao lado do carro na porta de uma clínica",
+    "executivoFallback": "Atendimento executivo e recepção com hora marcada",
+    "carroDestaqueAlt": "SUV elétrico na orla ao pôr do sol (imagem ilustrativa)"
   },
   "nav": {
     "homeAria": "Página inicial da GFS Drive Service",
@@ -36,7 +37,8 @@
     "tamanhoLetra": "Tamanho da letra",
     "diminuirLetra": "Diminuir tamanho da letra",
     "aumentarLetra": "Aumentar tamanho da letra",
-    "idiomaLabel": "Idioma"
+    "idiomaLabel": "Idioma",
+    "carro": "O carro"
   },
   "hero": {
     "eyebrow": "Motorista particular com hora marcada · Vila Velha e Vitória",
@@ -92,20 +94,22 @@
     "brandNewValue": "0",
     "brandNewUnit": "km",
     "brandNewLabel": "Carro novo, sem um detalhe",
-    "advanceValue": "6",
-    "advanceUnit": "h",
-    "advanceLabel": "De antecedência para garantir seu horário"
+    "advanceValue": "1",
+    "advanceUnit": "motorista",
+    "advanceLabel": "Atendimento direto com o Gil, do início ao fim"
   },
   "blocks": {
-    "interiorTitle": "Interior premium",
-    "interiorText": "Banco de trás amplo com porta-copos, conexão multimídia para o seu celular e cooler com gelo à disposição para você levar a sua bebida.",
+    "interiorTitle": "Conforto no banco de trás",
+    "interiorText": "Espaço de sobra, porta-copos, cooler com gelo para a sua bebida e a sua música tocando pelo celular.",
     "waitingTitle": "Ida, espera e volta",
-    "waitingText": "No Compromisso Agendado, o Gil leva você até a consulta, o exame ou o jantar, permanece à disposição pelo tempo combinado e traz de volta com tranquilidade.",
+    "waitingText": "O Gil leva você à consulta, ao exame ou ao jantar, espera o tempo combinado e traz você de volta.",
     "seniorTitle": "Melhor Idade com Cuidado",
-    "seniorText": "Embarque assistido na porta de casa, direção suave em carro silencioso, espera sem pressa e porta-malas amplo para compras ou cadeira de rodas dobrável.",
+    "seniorText": "Ajuda para entrar e sair do carro, direção tranquila e espera sem pressa. Cabe cadeira de rodas dobrável.",
     "seniorCta": "Isso é para mim",
     "tripsTitle": "Passeios e Viagens",
-    "tripsText": "Motorista dedicado o dia inteiro para Domingos Martins, Pedra Azul, Venda Nova do Imigrante e praias do litoral capixaba, com hora marcada."
+    "tripsText": "Motorista o dia todo para Domingos Martins, Pedra Azul, Venda Nova do Imigrante e praias do litoral.",
+    "eyebrow": "Por que a GFS",
+    "sectionTitle": "Conforto e cuidado em cada trajeto"
   },
   "dotNav": {
     "label": "Navegação por seções",
@@ -278,14 +282,14 @@
     "clientNameLabel": "Seu nome completo",
     "clientNamePlaceholder": "Ex.: Maria das Graças",
     "clientNameError": "Digite seu nome para que o Gil saiba quem está solicitando.",
-    "clientPhoneLabel": "Seu telefone com DDD",
+    "clientPhoneLabel": "Seu WhatsApp com DDD",
     "clientPhonePlaceholder": "(27) 99891-4687",
-    "clientPhoneError": "Digite um celular com DDD, ex.: (27) 99999-9999.",
+    "clientPhoneError": "Digite seu WhatsApp com DDD, ex.: (27) 99999-9999.",
     "bookingForOther": "Estou agendando para outra pessoa",
     "passengerNameLabel": "Nome de quem vai viajar",
     "passengerNamePlaceholder": "Ex.: Dona Helena (mãe)",
     "passengerNameError": "Informe o nome de quem vai viajar com o Gil.",
-    "passengerPhoneLabel": "Telefone de quem vai viajar",
+    "passengerPhoneLabel": "WhatsApp de quem vai viajar",
     "passengerPhonePlaceholder": "(27) 99999-9999",
     "passengerPhoneError": "Informe o telefone com DDD de quem vai ser levado.",
     "notesLabel": "Observações (opcional)",
@@ -394,7 +398,7 @@
       "generico": "Não conseguimos registrar agora. Tente de novo em instantes."
     },
     "successTitle": "Pedido de agendamento recebido.",
-    "successText": "O Gil vai conferir os detalhes e confirmar com você pelo telefone informado. Guarde o resumo abaixo.",
+    "successText": "O Gil vai conferir os detalhes e confirmar com você pelo WhatsApp informado. Guarde o resumo abaixo.",
     "successEmailNote": "Você também vai receber um convite no seu e-mail.",
     "addToMyCalendar": "Adicionar à minha agenda",
     "newBooking": "Fazer outro agendamento",
@@ -437,7 +441,7 @@
       {
         "num": "01",
         "titulo": "Escolha o serviço e o horário.",
-        "desc": "Pelo simulador aqui do site ou direto pelo WhatsApp."
+        "desc": "Pelo simulador aqui do site ou direto pelo WhatsApp. Agende com pelo menos 6 horas de antecedência."
       },
       {
         "num": "02",
@@ -599,5 +603,37 @@
     "notesNone": "Nenhuma",
     "fallbackGreeting": "Olá, Gil. Gostaria de consultar o valor pelo site GFS Drive Service.",
     "toBeInformed": "A informar"
+  },
+  "car": {
+    "eyebrow": "O carro",
+    "title": "Conheça o BYD Yuan Plus",
+    "text": "Um SUV 100% elétrico, 0 km, escolhido para você viajar com conforto, silêncio e segurança.",
+    "caption": "Imagem ilustrativa.",
+    "items": [
+      {
+        "titulo": "100% elétrico",
+        "texto": "Silencioso, sem cheiro de combustível e sem trepidação."
+      },
+      {
+        "titulo": "5 lugares",
+        "texto": "Banco de trás amplo e confortável para viajar sem aperto."
+      },
+      {
+        "titulo": "Porta-malas grande",
+        "texto": "Cabe mala, compras e cadeira de rodas dobrável."
+      },
+      {
+        "titulo": "Tela multimídia",
+        "texto": "Conecte o seu celular e ouça a sua música."
+      },
+      {
+        "titulo": "Bateria Blade",
+        "texto": "Tecnologia de bateria da BYD, feita para durar."
+      },
+      {
+        "titulo": "Ar-condicionado",
+        "texto": "Temperatura agradável do começo ao fim do trajeto."
+      }
+    ]
   }
 }

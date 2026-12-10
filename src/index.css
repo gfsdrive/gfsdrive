@@ -100,7 +100,7 @@ img[src*="carro-completo"] {
 }
 
 .eyebrow {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1.4;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -109,6 +109,7 @@ img[src*="carro-completo"] {
 
 .small-caps-label {
   text-transform: uppercase;
+  font-size: 0.875rem !important;
   letter-spacing: 0.15em;
   font-weight: 500;
 }
@@ -225,3 +226,6 @@ header .gfs-cta {
 @media (prefers-reduced-motion: reduce) {
   .gfs-cta-pulse { animation: none; }
 }
+
+/* Botões principais: texto pode quebrar em telas estreitas sem cortar */
+.gfs-cta { white-space: normal !important; text-align: center; line-height: 1.25; }

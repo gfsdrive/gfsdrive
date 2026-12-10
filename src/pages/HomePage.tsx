@@ -162,7 +162,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
     },
     {
       key: 'advance',
-      value: 6,
+      value: 1,
       suffix: '',
       unit: t('stats.advanceUnit'),
       label: t('stats.advanceLabel'),
@@ -175,7 +175,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
       id: 'interior',
       title: t('blocks.interiorTitle'),
       text: t('blocks.interiorText'),
-      asset: MEDIA_ASSETS.interiorBancoTras,
+      asset: MEDIA_ASSETS.secaoInterior,
       textFirstOnDesktop: true,
       panelClass: 'bg-[var(--steel)]',
       cta: null as null | { label: string; onClick: () => void },
@@ -184,7 +184,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
       id: 'waiting',
       title: t('blocks.waitingTitle'),
       text: t('blocks.waitingText'),
-      asset: MEDIA_ASSETS.executivoCorporativo,
+      asset: MEDIA_ASSETS.secaoEspera,
       textFirstOnDesktop: false,
       panelClass: 'bg-[var(--steel-dark)]',
       cta: null as null | { label: string; onClick: () => void },
@@ -193,7 +193,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
       id: 'senior',
       title: t('blocks.seniorTitle'),
       text: t('blocks.seniorText'),
-      asset: MEDIA_ASSETS.melhorIdadeEmbarque,
+      asset: MEDIA_ASSETS.secaoMelhorIdade,
       textFirstOnDesktop: true,
       panelClass: 'bg-[var(--steel)]',
       cta: {
@@ -205,7 +205,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
       id: 'trips',
       title: t('blocks.tripsTitle'),
       text: t('blocks.tripsText'),
-      asset: MEDIA_ASSETS.estradaPedraAzul,
+      asset: MEDIA_ASSETS.secaoViagens,
       textFirstOnDesktop: false,
       panelClass: 'bg-[var(--steel-dark)]',
       cta: null as null | { label: string; onClick: () => void },
@@ -237,13 +237,13 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
         {/* Marca d'água: logo oficial */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+          className="pointer-events-none absolute inset-0 hidden lg:flex items-end justify-end overflow-hidden"
         >
           <motion.img
             src="/img/logo-gfs-claro.png"
             alt=""
             style={{ x: watermarkX }}
-            className="w-[150%] sm:w-[110%] lg:w-[95%] max-w-none opacity-[0.06] select-none"
+            className="w-[55%] max-w-none opacity-[0.035] select-none translate-x-[12%] translate-y-[18%]"
             decoding="async"
           />
         </div>
@@ -403,7 +403,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
                 <Calculator className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>{t('hero.miniSim.mobileButton')}</span>
               </button>
-              <p className="text-xs text-[#E6E6E6]/85 text-center">
+              <p className="text-sm text-[#E6E6E6]/85 text-center">
                 {t('hero.miniSim.mobileHelper')}
               </p>
             </div>
@@ -521,61 +521,104 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
         </div>
       </section>
 
-      {/* ==================== BLOCOS ALTERNADOS EM TABULEIRO (50/50) ==================== */}
-      <section id="destaques" aria-label={t('dotNav.blocks')}>
-        {alternatingBlocks.map((block) => (
-          <div
-            key={block.id}
-            className={`grid grid-cols-1 lg:grid-cols-2 ${block.panelClass}`}
-          >
-            {/* No mobile, imagem vem SEMPRE em cima (order-1). No desktop alterna pelo grid. */}
-            <div
-              className={`order-1 ${
-                block.textFirstOnDesktop ? 'lg:order-2' : 'lg:order-1'
-              } relative aspect-[4/3] lg:aspect-auto lg:min-h-[420px] bg-[var(--midnight)] bg-cover bg-center overflow-hidden`}
-              style={{ backgroundImage: `url(${block.asset.src})` }}
-              role="img"
-              aria-label={t(block.asset.altKey)}
-            >
-              <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+      {/* ==================== DIFERENCIAIS EM CARDS (imagem + texto, sem sobreposição) ==================== */}
+      <section
+        id="destaques"
+        aria-labelledby="destaques-titulo"
+        className="bg-[var(--steel-dark)] py-16 sm:py-24"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <Reveal>
+            <div className="text-center max-w-2xl mx-auto space-y-3">
+              <span className="eyebrow text-[var(--champagne)] block">{t('blocks.eyebrow')}</span>
+              <h2
+                id="destaques-titulo"
+                className="font-brand font-semibold text-3xl sm:text-4xl text-white leading-tight"
+              >
+                {t('blocks.sectionTitle')}
+              </h2>
             </div>
+          </Reveal>
 
-            <div
-              className={`order-2 ${
-                block.textFirstOnDesktop ? 'lg:order-1' : 'lg:order-2'
-              } flex items-center px-6 sm:px-12 lg:px-16 py-12 sm:py-16 lg:py-20`}
-            >
-              <Reveal className="w-full max-w-lg mx-auto lg:mx-0 space-y-5">
-                <div className="flex items-center gap-4">
-                  {!block.textFirstOnDesktop && (
-                    <HorizontalDottedConnector direction="left" className="hidden lg:block" />
-                  )}
-                  <h2 className="font-brand font-medium text-2xl sm:text-3xl text-white">
-                    {block.title}
-                  </h2>
-                  {block.textFirstOnDesktop && (
-                    <HorizontalDottedConnector direction="right" className="hidden lg:block" />
-                  )}
-                </div>
-
-                <p className="text-base sm:text-lg text-[#E6E6E6] leading-relaxed">{block.text}</p>
-
-                {block.cta && (
-                  <div className="pt-2">
-                    <button
-                      type="button"
-                      onClick={block.cta.onClick}
-                      className="min-h-[56px] px-7 inline-flex items-center justify-center gap-2.5 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base sm:text-lg font-medium rounded-[4px] transition-colors gfs-btn-slide gfs-cta"
-                    >
-                      <span>{block.cta.label}</span>
-                      <ArrowRight className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
-                    </button>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+            {alternatingBlocks.map((block) => (
+              <Reveal key={block.id}>
+                <article className="h-full flex flex-col overflow-hidden rounded-[14px] bg-[var(--midnight)] border border-white/10">
+                  <img
+                    src={block.asset.src}
+                    srcSet={`${block.asset.srcSmall} 700w, ${block.asset.src} 1400w`}
+                    sizes="(min-width: 768px) 50vw, 100vw"
+                    alt={t(block.asset.altKey)}
+                    loading="lazy"
+                    decoding="async"
+                    width={1400}
+                    height={1055}
+                    className="w-full aspect-[4/3] object-cover"
+                  />
+                  <div className="flex-1 flex flex-col gap-4 p-6 sm:p-8">
+                    <h3 className="font-brand font-semibold text-2xl sm:text-[1.7rem] text-white leading-snug">
+                      {block.title}
+                    </h3>
+                    <p className="text-lg text-[#E6E6E6] leading-relaxed">{block.text}</p>
+                    {block.cta && (
+                      <div className="pt-2 mt-auto">
+                        <button
+                          type="button"
+                          onClick={block.cta.onClick}
+                          className="min-h-[56px] px-7 inline-flex items-center justify-center gap-2.5 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base sm:text-lg font-medium rounded-[4px] transition-colors gfs-btn-slide gfs-cta"
+                        >
+                          <span>{block.cta.label}</span>
+                          <ArrowRight className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
+                        </button>
+                      </div>
+                    )}
                   </div>
-                )}
+                </article>
               </Reveal>
-            </div>
+            ))}
           </div>
-        ))}
+        </div>
+      </section>
+
+      {/* ==================== CONHEÇA O CARRO ==================== */}
+      <section id="o-carro" aria-labelledby="carro-titulo" className="bg-[var(--midnight)] py-16 sm:py-24">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+          <Reveal>
+            <figure className="space-y-2">
+              <img
+                src={MEDIA_ASSETS.carroDestaque.src}
+                srcSet={`${MEDIA_ASSETS.carroDestaque.srcSmall} 900w, ${MEDIA_ASSETS.carroDestaque.src} 1800w`}
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                alt={t(MEDIA_ASSETS.carroDestaque.altKey)}
+                loading="lazy"
+                decoding="async"
+                width={1800}
+                height={1017}
+                className="w-full aspect-[16/10] object-cover rounded-[14px]"
+              />
+              <figcaption className="text-sm text-[#E6E6E6]/70">{t('car.caption')}</figcaption>
+            </figure>
+          </Reveal>
+          <Reveal>
+            <div className="space-y-6">
+              <div className="space-y-3">
+                <span className="eyebrow text-[var(--champagne)] block">{t('car.eyebrow')}</span>
+                <h2 id="carro-titulo" className="font-brand font-semibold text-3xl sm:text-4xl text-white leading-tight">
+                  {t('car.title')}
+                </h2>
+                <p className="text-lg text-[#E6E6E6] leading-relaxed">{t('car.text')}</p>
+              </div>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {(t('car.items', { returnObjects: true }) as { titulo: string; texto: string }[]).map((it) => (
+                  <li key={it.titulo} className="p-4 rounded-[10px] bg-white/[0.05] border border-white/10">
+                    <p className="text-lg font-semibold text-[var(--champagne)]">{it.titulo}</p>
+                    <p className="text-base text-[#E6E6E6] mt-1">{it.texto}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
+        </div>
       </section>
 
       {/* ==================== 5 SERVIÇOS EM CARDS ESCUROS + CARROSSEL MOBILE ==================== */}

@@ -67,7 +67,7 @@ export const Header: React.FC<HeaderProps> = ({
   }[] = [
     { label: t('nav.servicos'), target: 'home', hash: '#servicos' },
     { label: t('nav.melhorIdade'), target: 'senior' },
-    { label: t('nav.simulador'), target: 'home', hash: '#simulador', isSimulator: true },
+    { label: t('nav.carro'), target: 'home', hash: '#o-carro' },
     { label: t('nav.comoFunciona'), target: 'home', hash: '#como-funciona' },
     { label: t('nav.duvidas'), target: 'home', hash: '#duvidas' },
   ];
@@ -110,7 +110,7 @@ export const Header: React.FC<HeaderProps> = ({
             <Logo variant="light" />
           </a>
 
-          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-7">
+          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-2 xl:gap-3">
             {navItems.map((item) => {
               const isActive = item.target === 'senior' && routeKey === 'senior';
               const isChampagne = Boolean(item.isSimulator);
@@ -122,12 +122,12 @@ export const Header: React.FC<HeaderProps> = ({
                     e.preventDefault();
                     handleLinkClick(item, e.currentTarget);
                   }}
-                  className={`text-[13px] tracking-[0.1em] uppercase font-medium whitespace-nowrap shrink-0 py-1 border-b transition-colors ${
+                  className={`min-h-[46px] px-4 inline-flex items-center justify-center text-[15px] font-semibold whitespace-nowrap shrink-0 rounded-[8px] border transition-colors ${
                     isActive
-                      ? 'text-[var(--champagne)] border-[var(--champagne)]'
+                      ? 'bg-white/15 text-[var(--champagne)] border-[var(--champagne)]'
                       : isChampagne
-                        ? 'text-[var(--champagne)] border-transparent hover:border-[var(--champagne)]'
-                        : 'text-[#E6E6E6] border-transparent hover:text-[var(--champagne)] hover:border-[var(--champagne)]/70'
+                        ? 'bg-white/5 text-[var(--champagne)] border-[var(--champagne)] hover:bg-white/15'
+                        : 'bg-white/[0.06] text-white border-white/30 hover:bg-white/15 hover:border-white/60'
                   }`}
                 >
                   {item.label}
@@ -210,7 +210,7 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-expanded={mobileMenuOpen}
               aria-label={mobileMenuOpen ? t('nav.menuFechar') : t('nav.menuAbrir')}
-              className="lg:hidden inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[44px] px-2.5 sm:px-3 border border-white/25 bg-black/30 text-white rounded-[4px] text-xs sm:text-sm font-medium whitespace-nowrap shrink-0"
+              className="lg:hidden inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[48px] px-3 border border-white/40 bg-white/[0.08] text-white rounded-[8px] text-base font-semibold whitespace-nowrap shrink-0"
             >
               {mobileMenuOpen ? (
                 <>
@@ -249,7 +249,7 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           </div>
 
-          <nav aria-label="Mobile navigation links" className="py-6 flex flex-col divide-y divide-white/10">
+          <nav aria-label="Mobile navigation links" className="py-6 flex flex-col gap-3">
             {navItems.map((item) => (
               <a
                 key={item.label}
@@ -258,11 +258,7 @@ export const Header: React.FC<HeaderProps> = ({
                   e.preventDefault();
                   handleLinkClick(item, e.currentTarget);
                 }}
-                className={`min-h-[56px] flex items-center text-xl font-light transition-colors ${
-                  item.isSimulator
-                    ? 'text-[var(--champagne)] font-medium'
-                    : 'text-white hover:text-[var(--champagne)]'
-                }`}
+                className="min-h-[60px] px-5 flex items-center justify-between text-xl font-semibold text-white rounded-[10px] border border-white/30 bg-white/[0.06] hover:bg-white/15 transition-colors"
               >
                 {item.label}
               </a>

@@ -776,7 +776,7 @@ export const RollingElectricCar: React.FC<RollingElectricCarProps> = ({
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="text-xs text-[#E6E6E6]/60 text-center"
+                  className="hidden sm:block text-xs text-[#E6E6E6]/60 text-center"
                 >
                   {t('hero.interactive.hint')}
                 </motion.p>

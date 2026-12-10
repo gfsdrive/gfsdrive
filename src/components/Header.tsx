@@ -200,7 +200,7 @@ export const Header: React.FC<HeaderProps> = ({
                 setMobileMenuOpen(false);
                 openDrawer(undefined, e.currentTarget);
               }}
-              className="inline-flex items-center justify-center min-h-[40px] sm:min-h-[44px] px-3 sm:px-5 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-xs sm:text-sm font-medium tracking-[0.04em] sm:tracking-[0.06em] rounded-[4px] transition-colors whitespace-nowrap shrink-0 gfs-btn-slide"
+              className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[48px] px-3 sm:px-5 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-sm sm:text-base font-medium tracking-[0.04em] sm:tracking-[0.06em] rounded-[4px] transition-colors whitespace-nowrap shrink-0 gfs-btn-slide"
             >
               {t('nav.simulador')}
             </button>

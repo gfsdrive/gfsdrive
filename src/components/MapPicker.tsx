@@ -14,6 +14,7 @@ interface MapPickerProps {
   open: boolean;
   title: string;
   initial?: { lat: number; lng: number };
+  autoLocate?: boolean;
   onClose: () => void;
   onConfirm: (result: MapPickerResult) => void;
 }
@@ -32,7 +33,7 @@ function enderecoPreciso(r: google.maps.GeocoderResult): boolean {
  * Seletor de local no estilo aplicativo de transporte:
  * o pino fica fixo no centro, a pessoa arrasta o mapa e confirma.
  */
-export const MapPicker: React.FC<MapPickerProps> = ({ open, title, initial, onClose, onConfirm }) => {
+export const MapPicker: React.FC<MapPickerProps> = ({ open, title, initial, autoLocate, onClose, onConfirm }) => {
   const { t } = useTranslation();
   const geocodingLib = useMapsLibrary('geocoding');
   const [center, setCenter] = useState<{ lat: number; lng: number }>(initial || CENTRO_PADRAO);
@@ -106,6 +107,11 @@ export const MapPicker: React.FC<MapPickerProps> = ({ open, title, initial, onCl
       { enableHighAccuracy: true, timeout: 10000 }
     );
   };
+
+  useEffect(() => {
+    if (open && autoLocate) usarMinhaLocalizacao();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, autoLocate]);
 
   if (!open) return null;
 

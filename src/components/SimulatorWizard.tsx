@@ -240,6 +240,11 @@ const MapsRouteCalculatorBridge: React.FC<RouteComputeTriggerProps> = ({
   return null;
 };
 
+const HORARIOS_RAPIDOS = [
+  '06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00',
+  '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00',
+];
+
 export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
   mapsAvailable,
   variant = 'inline',
@@ -314,6 +319,21 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
   } = useSimulator();
 
   const origemComplemento = '';
+  const proximosDias = React.useMemo(() => {
+    const lang = i18n.language?.startsWith('en') ? 'en-US' : 'pt-BR';
+    const hoje = new Date();
+    return Array.from({ length: 8 }, (_, i) => {
+      const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i + 1);
+      const valor = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const semana = new Intl.DateTimeFormat(lang, { weekday: 'long' }).format(d);
+      const diaMes = new Intl.DateTimeFormat(lang, { day: '2-digit', month: '2-digit' }).format(d);
+      return {
+        valor,
+        titulo: i === 0 ? t('simulator.tomorrow') : semana.split('-')[0],
+        subtitulo: i === 0 ? `${semana.split('-')[0]}, ${diaMes}` : diaMes,
+      };
+    });
+  }, [i18n.language, t]);
   const [emailCliente, setEmailCliente] = useState<string>('');
   const [consentimento, setConsentimento] = useState<boolean>(false);
   const [honeypot, setHoneypot] = useState<string>('');
@@ -1138,18 +1158,15 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
 
       {/* Cabeçalho e barra fina Champagne + 4 etapas numeradas */}
       <div className="bg-white px-5 sm:px-7 pt-5 pb-4 border-b border-[var(--border-light)] space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="eyebrow text-[var(--champagne-on-light)] tabular-nums">
-            {t('simulator.stepCount', { step })}
-          </span>
-          <span className="text-sm font-medium text-[var(--text-muted-on-light)]">
-            0{step}. {t(`simulator.steps.${step}`)}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <span className="text-lg sm:text-xl font-semibold text-[var(--midnight)]">
+            {t('simulator.stepOf', { step })}: {t(`simulator.steps.${step}`)}
           </span>
         </div>
 
         {/* Barra fina de progresso em Champagne Gold */}
         <div
-          className="h-1 w-full bg-[var(--border-light)] rounded-full overflow-hidden"
+          className="h-2 w-full bg-[var(--border-light)] rounded-full overflow-hidden"
           role="progressbar"
           aria-valuenow={step}
           aria-valuemin={1}
@@ -1164,7 +1181,7 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
         </div>
 
         {/* 4 etapas clicáveis com checkmark desenhado em Champagne Gold quando concluídas */}
-        <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+        <div className="hidden sm:grid grid-cols-4 gap-1.5 sm:gap-2">
           {[1, 2, 3, 4].map((num) => {
             const isCurrent = num === step;
             const isCompleted = num < step;
@@ -1259,29 +1276,19 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
                   >
                     <div className="flex items-start gap-3.5">
                       <IconComp
-                        className={`w-5 h-5 shrink-0 mt-1 transition-colors ${
+                        className={`w-7 h-7 shrink-0 mt-0.5 transition-colors ${
                           selected ? 'text-[var(--champagne-on-light)]' : 'text-[var(--steel)]'
                         }`}
                         strokeWidth={1.5}
                         aria-hidden="true"
                       />
                       <div className="space-y-1">
-                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                          <span className="font-brand font-medium text-lg text-[var(--midnight)]">
-                            {t(`services.items.${srv.id}.nome`)}
-                          </span>
-                          <span className="text-sm font-medium text-[var(--champagne-on-light)] tabular-nums">
-                            {getStartingPriceLabel(srv)}
-                          </span>
-                        </div>
-                        <span className="text-sm text-[var(--text-muted-on-light)] block">
-                          {t('services.idealLabel')}: {t(`services.items.${srv.id}.idealPara`)}
+                        <span className="font-brand font-semibold text-xl text-[var(--midnight)] block">
+                          {t(`services.items.${srv.id}.nome`)}
                         </span>
-                        {srv.id === 'compromisso' && (
-                          <span className="text-xs sm:text-sm text-[var(--champagne-on-light)] block pt-0.5">
-                            {t('simulator.typicalUses')}
-                          </span>
-                        )}
+                        <span className="text-base text-[var(--midnight)]/80 block">
+                          {t(`simulator.serviceSimple.${srv.id}`)}
+                        </span>
                       </div>
                     </div>
 
@@ -1333,6 +1340,7 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
               }}
               mapsAvailable={mapsAvailable}
               quickSuggestions={presetsOrigin}
+              showMyLocation
               errorMessage={stepErrorKey === 'simulator.originError' ? t(stepErrorKey) : undefined}
             />
 
@@ -1440,6 +1448,72 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
                 {t('simulator.step4Hint')}
               </p>
             </div>
+
+            {/* Escolha rápida: botões grandes de dia e horário (mais fácil que o calendário) */}
+            <div className="space-y-3">
+              <p className="text-base sm:text-lg font-medium text-[var(--midnight)]">
+                {t('simulator.quickDateLabel')}
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {proximosDias.map((d) => {
+                  const ativo = dataSaida === d.valor;
+                  return (
+                    <button
+                      key={d.valor}
+                      type="button"
+                      aria-pressed={ativo}
+                      onClick={() => {
+                        setDataSaida(d.valor);
+                        setStepErrorKey('');
+                      }}
+                      className={`min-h-[60px] px-3 py-2 rounded-[4px] border text-left transition-colors ${
+                        ativo
+                          ? 'bg-[var(--midnight)] text-white border-[var(--midnight)]'
+                          : 'bg-white text-[var(--midnight)] border-[var(--border-light)] hover:border-[var(--midnight)]'
+                      }`}
+                    >
+                      <span className="block text-base font-semibold capitalize">{d.titulo}</span>
+                      <span className={`block text-sm ${ativo ? 'text-white/80' : 'text-[var(--text-muted-on-light)]'}`}>
+                        {d.subtitulo}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <p className="text-base sm:text-lg font-medium text-[var(--midnight)]">
+                {t('simulator.quickTimeLabel')}
+              </p>
+              <div className="grid grid-cols-4 gap-2">
+                {HORARIOS_RAPIDOS.map((h) => {
+                  const ativo = horaSaida === h;
+                  return (
+                    <button
+                      key={h}
+                      type="button"
+                      aria-pressed={ativo}
+                      onClick={() => {
+                        setHoraSaida(h);
+                        setStepErrorKey('');
+                      }}
+                      className={`min-h-[52px] rounded-[4px] border text-lg font-medium tabular-nums transition-colors ${
+                        ativo
+                          ? 'bg-[var(--midnight)] text-white border-[var(--midnight)]'
+                          : 'bg-white text-[var(--midnight)] border-[var(--border-light)] hover:border-[var(--midnight)]'
+                      }`}
+                    >
+                      {h}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <p className="text-base font-medium text-[var(--text-muted-on-light)] pt-1">
+              {t('simulator.otherDateTimeLabel')}
+            </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -1949,10 +2023,10 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
                   setStepErrorKey('');
                   setStep((s) => Math.max(1, s - 1));
                 }}
-                aria-label={t('simulator.back')}
-                className="min-h-[48px] px-3 inline-flex items-center justify-center border border-white/30 text-white rounded-[4px]"
+                className="min-h-[48px] px-3 inline-flex items-center justify-center gap-1.5 border border-white/30 text-white text-base rounded-[4px]"
               >
                 <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                <span>{t('simulator.back')}</span>
               </button>
             )}
 

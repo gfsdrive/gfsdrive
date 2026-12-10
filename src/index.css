@@ -105,11 +105,10 @@ img[src*="carro-completo"] {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   font-weight: 500;
-  font-variant-caps: all-small-caps;
 }
 
 .small-caps-label {
-  font-variant-caps: all-small-caps;
+  text-transform: uppercase;
   letter-spacing: 0.15em;
   font-weight: 500;
 }

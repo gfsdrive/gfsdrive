@@ -398,7 +398,17 @@
     "successEmailNote": "You will also receive an invite by email.",
     "addToMyCalendar": "Add to my calendar",
     "newBooking": "Make another booking",
-    "valueToConfirm": "Price to be confirmed"
+    "valueToConfirm": "Price to be confirmed",
+    "mapPicker": {
+      "open": "Pick on map",
+      "close": "Close",
+      "myLocation": "My location",
+      "hint": "Drag the map until the pin is on the exact spot.",
+      "loading": "Finding address...",
+      "noAddress": "Move the map to choose the spot",
+      "notPrecise": "Move the pin onto a street or a specific place.",
+      "confirm": "Confirm location"
+    }
   },
   "calloutBanner": {
     "text": "Know where you are going? Check your price now.",

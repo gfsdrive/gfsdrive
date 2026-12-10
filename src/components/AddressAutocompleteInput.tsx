@@ -1,7 +1,8 @@
 import React, { useCallback, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMapsLibrary } from '@vis.gl/react-google-maps';
-import { MapPin, X } from 'lucide-react';
+import { Map as MapIcon, MapPin, X } from 'lucide-react';
+import { MapPicker } from './MapPicker';
 import { isQuotaError, useAutocompleteSuggestions } from '../hooks/useAutocompleteSuggestions';
 
 interface QuickPlaceItem {
@@ -70,6 +71,8 @@ const AutocompleteWithMaps: React.FC<AddressAutocompleteInputProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const [justSelected, setJustSelected] = useState(false);
   const [localError, setLocalError] = useState('');
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickedLatLng, setPickedLatLng] = useState<{ lat: number; lng: number } | undefined>();
   const { suggestions, isLoading, resetSession } = useAutocompleteSuggestions(
     value,
     isOpen && !justSelected,
@@ -207,6 +210,33 @@ const AutocompleteWithMaps: React.FC<AddressAutocompleteInputProps> = ({
           ))}
         </ul>
       )}
+
+      <button
+        type="button"
+        onClick={() => {
+          setIsOpen(false);
+          setPickerOpen(true);
+        }}
+        className="mt-3 min-h-[48px] px-4 inline-flex items-center gap-2 text-base font-medium text-[var(--midnight)] border border-[var(--midnight)] hover:bg-[var(--midnight)] hover:text-white rounded-[4px] transition-colors"
+      >
+        <MapIcon className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
+        <span>{t('simulator.mapPicker.open')}</span>
+      </button>
+
+      <MapPicker
+        open={pickerOpen}
+        title={label}
+        initial={pickedLatLng}
+        onClose={() => setPickerOpen(false)}
+        onConfirm={(r) => {
+          setPickerOpen(false);
+          setJustSelected(true);
+          setIsOpen(false);
+          setLocalError('');
+          setPickedLatLng({ lat: r.lat, lng: r.lng });
+          onChange(r.address, { lat: r.lat, lng: r.lng });
+        }}
+      />
 
       {quickSuggestions.length > 0 && (
         <div className="mt-4">

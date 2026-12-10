@@ -313,14 +313,13 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
     isDrawerOpen,
   } = useSimulator();
 
-  const [origemComplemento, setOrigemComplemento] = useState<string>('');
+  const origemComplemento = '';
   const [emailCliente, setEmailCliente] = useState<string>('');
   const [consentimento, setConsentimento] = useState<boolean>(false);
   const [honeypot, setHoneypot] = useState<string>('');
   const [enviando, setEnviando] = useState<boolean>(false);
   const [erroEnvioKey, setErroEnvioKey] = useState<string>('');
   const [sucessoAgenda, setSucessoAgenda] = useState<{ inicio: Date; fim: Date } | null>(null);
-  const complementoId = useId();
   const emailId = useId();
   const [mobileTicketExpanded, setMobileTicketExpanded] = useState<boolean>(false);
 
@@ -575,10 +574,6 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
         setStepErrorKey('simulator.originError');
         return;
       }
-      if (origemComplemento.trim().length < 2) {
-        setStepErrorKey('simulator.originComplementError');
-        return;
-      }
       if (destino.trim().length < 3 || (mapsAvailable && !destinoLatLng)) {
         setStepErrorKey('simulator.destinationError');
         return;
@@ -672,11 +667,6 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
             ? 'simulator.originError'
             : 'simulator.destinationError'
         );
-        return;
-      }
-      if (origemComplemento.trim().length < 2) {
-        setStep(2);
-        setStepErrorKey('simulator.originComplementError');
         return;
       }
       if (!dataSaida || !horaSaida) {
@@ -1345,32 +1335,6 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
               quickSuggestions={presetsOrigin}
               errorMessage={stepErrorKey === 'simulator.originError' ? t(stepErrorKey) : undefined}
             />
-
-            <div>
-              <label
-                htmlFor={complementoId}
-                className="block text-base sm:text-lg font-medium text-[var(--midnight)] mb-2"
-              >
-                {t('simulator.originComplementLabel')}
-              </label>
-              <input
-                id={complementoId}
-                type="text"
-                value={origemComplemento}
-                onChange={(e) => {
-                  setOrigemComplemento(e.target.value);
-                  setStepErrorKey('');
-                }}
-                placeholder={t('simulator.originComplementPlaceholder')}
-                aria-invalid={stepErrorKey === 'simulator.originComplementError'}
-                className="w-full min-h-[56px] px-4 py-3 text-lg bg-white text-[var(--midnight)] border border-[var(--border-light)] focus:border-[var(--midnight)] focus:outline-none rounded-[4px]"
-              />
-              {stepErrorKey === 'simulator.originComplementError' && (
-                <p role="alert" className="mt-2 text-base font-medium text-red-700">
-                  {t(stepErrorKey)}
-                </p>
-              )}
-            </div>
 
             <AddressAutocompleteInput
               label={t('simulator.destinationLabel')}

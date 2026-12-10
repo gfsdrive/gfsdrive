@@ -398,7 +398,17 @@
     "successEmailNote": "Você também vai receber um convite no seu e-mail.",
     "addToMyCalendar": "Adicionar à minha agenda",
     "newBooking": "Fazer outro agendamento",
-    "valueToConfirm": "Valor a confirmar"
+    "valueToConfirm": "Valor a confirmar",
+    "mapPicker": {
+      "open": "Marcar no mapa",
+      "close": "Fechar",
+      "myLocation": "Minha localização",
+      "hint": "Arraste o mapa até o pino ficar no ponto exato.",
+      "loading": "Buscando endereço...",
+      "noAddress": "Mova o mapa para escolher o local",
+      "notPrecise": "Aproxime o pino de uma rua ou de um local específico.",
+      "confirm": "Confirmar local"
+    }
   },
   "calloutBanner": {
     "text": "Já sabe para onde vai? Veja o valor agora.",

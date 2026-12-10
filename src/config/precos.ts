@@ -16,7 +16,7 @@ export const PRECOS = {
   faixas: {
     alta: [
       ['05:00', '09:30'],
-      ['11:30', '14:50'], // tabela original de dia útil diz 14:30; usado 14:50 para não deixar lacuna. CONFIRMAR
+      ['11:30', '14:50'], // confirmado na foto da tabela (dia útil e fim de semana)
       ['17:00', '19:59'],
     ] as [string, string][],
     baixa: [
@@ -49,7 +49,7 @@ export const PRECOS = {
   /** A partir das 20h */
   noturno: {
     acrescimoKm: 0.4,
-    acrescimoHora: { util: 0.4, especial: 0.3 }, // especial: tabela indica 30% (outro trecho diz 40%). CONFIRMAR
+    acrescimoHora: { util: 0.4, especial: 0.3 }, // confirmado: 40% dia útil, 30% fim de semana/feriado/greve
   },
 
   /** Valor mínimo do Transporte Agendado */

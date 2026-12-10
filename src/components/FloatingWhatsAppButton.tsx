@@ -127,7 +127,7 @@ export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({ 
             <button
               type="button"
               onClick={handleOpenSimulator}
-              className={`min-h-[54px] px-6 py-3 inline-flex items-center gap-2.5 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] font-brand font-medium text-base rounded-full shadow-[0_10px_28px_rgba(0,0,0,0.35)] transition-colors whitespace-nowrap gfs-btn-slide ${
+              className={`min-h-[54px] px-6 py-3 inline-flex items-center gap-2.5 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] font-brand font-medium text-base rounded-full shadow-[0_10px_28px_rgba(0,0,0,0.35)] transition-colors whitespace-nowrap gfs-btn-slide gfs-cta ${
                 shouldPulseOnce ? 'gfs-pulse-once' : ''
               }`}
             >
@@ -148,9 +148,9 @@ export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({ 
           <button
             type="button"
             onClick={handleOpenSimulator}
-            className="flex-1 min-h-[48px] px-3 inline-flex items-center justify-center gap-2 bg-[var(--champagne)] active:bg-[#B2925E] text-[var(--midnight)] font-medium text-base rounded-[4px] whitespace-nowrap"
+            className="flex-[1.6] min-h-[48px] px-3 inline-flex items-center justify-center gap-2 bg-[var(--champagne)] active:bg-[#B2925E] text-[var(--midnight)] font-medium text-base rounded-[4px] whitespace-nowrap gfs-cta gfs-cta-pulse"
           >
-            <Calculator className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Calculator className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{t('mobileBar.simulate')}</span>
           </button>
 

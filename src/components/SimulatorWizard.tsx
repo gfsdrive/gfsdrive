@@ -1131,7 +1131,7 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
             onClick={handleEnviarWhatsAppClick}
             disabled={enviando}
             aria-busy={enviando}
-            className="w-full min-h-[58px] px-5 py-3.5 inline-flex items-center justify-center gap-2.5 bg-[var(--champagne)] hover:bg-[#D1B483] disabled:opacity-70 text-[var(--midnight)] text-base sm:text-lg font-medium rounded-[4px] transition-colors text-center gfs-btn-slide"
+            className="w-full min-h-[58px] px-5 py-3.5 inline-flex items-center justify-center gap-2.5 bg-[var(--champagne)] hover:bg-[#D1B483] disabled:opacity-70 text-[var(--midnight)] text-base sm:text-lg font-medium rounded-[4px] transition-colors text-center gfs-btn-slide gfs-cta"
           >
             <CalendarCheck className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{enviando ? t('simulator.sending') : t('simulator.sendWhatsApp')}</span>
@@ -1292,13 +1292,16 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
                       </div>
                     </div>
 
-                    <ArrowRight
-                      className={`w-5 h-5 shrink-0 mt-2 transition-colors ${
-                        selected ? 'text-[var(--champagne-on-light)]' : 'text-[var(--titanium)]'
+                    <span
+                      className={`shrink-0 self-center min-h-[44px] px-3.5 inline-flex items-center gap-1.5 rounded-[8px] text-base font-semibold transition-colors ${
+                        selected
+                          ? 'bg-[var(--midnight)] text-white'
+                          : 'bg-[var(--champagne)] text-[var(--midnight)]'
                       }`}
-                      strokeWidth={1.5}
                       aria-hidden="true"
-                    />
+                    >
+                      {selected ? t('simulator.chosen') : t('simulator.choose')}
+                    </span>
                   </button>
                 );
               })}
@@ -1308,7 +1311,7 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
               <button
                 type="button"
                 onClick={handleNextStep}
-                className="min-h-[54px] px-7 inline-flex items-center justify-center gap-2 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base font-medium rounded-[4px] transition-colors gfs-btn-slide"
+                className="min-h-[54px] px-7 inline-flex items-center justify-center gap-2 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base font-medium rounded-[4px] transition-colors gfs-btn-slide gfs-cta"
               >
                 <span>{t('simulator.step1Continue', { service: t(`services.items.${servicoId}.nomeCurto`) })}</span>
                 <ArrowRight className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
@@ -1428,7 +1431,7 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
               <button
                 type="button"
                 onClick={handleNextStep}
-                className="min-h-[54px] px-7 inline-flex items-center justify-center gap-2 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base font-medium rounded-[4px] gfs-btn-slide"
+                className="min-h-[54px] px-7 inline-flex items-center justify-center gap-2 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base font-medium rounded-[4px] gfs-btn-slide gfs-cta"
               >
                 <span>{t('simulator.nextDateTime')}</span>
                 <ArrowRight className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
@@ -1663,7 +1666,7 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
               <button
                 type="button"
                 onClick={handleNextStep}
-                className="min-h-[54px] px-7 inline-flex items-center justify-center gap-2 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base font-medium rounded-[4px] gfs-btn-slide"
+                className="min-h-[54px] px-7 inline-flex items-center justify-center gap-2 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base font-medium rounded-[4px] gfs-btn-slide gfs-cta"
               >
                 <span>{t('simulator.continueToBook')}</span>
                 <ArrowRight className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
@@ -1958,7 +1961,7 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
                     onClick={handleEnviarWhatsAppClick}
                     disabled={enviando}
                     aria-busy={enviando}
-                    className="w-full min-h-[60px] px-6 py-4 inline-flex items-center justify-center gap-3 bg-[var(--champagne)] hover:bg-[#D1B483] disabled:opacity-70 text-[var(--midnight)] text-lg font-medium rounded-[4px] transition-colors text-center gfs-btn-slide"
+                    className="w-full min-h-[60px] px-6 py-4 inline-flex items-center justify-center gap-3 bg-[var(--champagne)] hover:bg-[#D1B483] disabled:opacity-70 text-[var(--midnight)] text-lg font-medium rounded-[4px] transition-colors text-center gfs-btn-slide gfs-cta"
                   >
                     <CalendarCheck className="w-6 h-6 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                     <span>{enviando ? t('simulator.sending') : t('simulator.sendWhatsApp')}</span>
@@ -2023,7 +2026,7 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
                   setStepErrorKey('');
                   setStep((s) => Math.max(1, s - 1));
                 }}
-                className="min-h-[48px] px-3 inline-flex items-center justify-center gap-1.5 border border-white/30 text-white text-base rounded-[4px]"
+                className="min-h-[56px] px-3 inline-flex items-center justify-center gap-1.5 border border-white/40 text-white text-base rounded-[8px]"
               >
                 <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>{t('simulator.back')}</span>
@@ -2034,7 +2037,7 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
               <button
                 type="button"
                 onClick={handleNextStep}
-                className="min-h-[48px] px-5 inline-flex items-center justify-center gap-2 bg-[var(--champagne)] active:bg-[#B2925E] text-[var(--midnight)] font-medium text-base rounded-[4px]"
+                className="min-h-[48px] px-5 inline-flex items-center justify-center gap-2 bg-[var(--champagne)] active:bg-[#B2925E] text-[var(--midnight)] font-medium text-base rounded-[4px] gfs-cta"
               >
                 <span>{t('simulator.summary.continueBtn')}</span>
                 <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />

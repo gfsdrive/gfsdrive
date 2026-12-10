@@ -43,7 +43,7 @@
     "seloEletrico": "100% elétrico",
     "title": "Você marca o horário. A gente cuida do resto.",
     "subtitle": "Transporte agendado em carro elétrico 0 km, com motorista que te leva, espera e traz de volta. Sem tarifa surpresa e sem cancelamento de última hora.",
-    "ctaPrimary": "Simular meu valor",
+    "ctaPrimary": "Clique aqui e simule seu valor",
     "ctaSecondary": "Falar no WhatsApp",
     "selo1": "BYD Yuan Plus 0 km",
     "selo2": "Valor combinado antes",
@@ -57,8 +57,8 @@
       "destLabel": "Para onde",
       "destPlaceholder": "Para onde você vai?",
       "dateTimeLabel": "Data e saída",
-      "submitLabel": "Ver valor",
-      "mobileButton": "Simular meu valor",
+      "submitLabel": "Clique e veja o valor",
+      "mobileButton": "Clique aqui e simule seu valor",
       "mobileHelper": "Sem cadastro. Resposta na hora."
     },
     "interactive": {
@@ -118,7 +118,7 @@
     "contact": "Contato"
   },
   "mobileBar": {
-    "simulate": "Simular valor",
+    "simulate": "Simular meu valor",
     "whatsapp": "WhatsApp"
   },
   "seniorHighlight": {
@@ -133,7 +133,7 @@
     "title": "Escolha como você quer ir",
     "subtitle": "Cinco formas de usar o GFS Drive Service em Vila Velha, Vitória e região. Todas com agendamento prévio.",
     "idealLabel": "Ideal para",
-    "ctaSimulate": "Simular este serviço",
+    "ctaSimulate": "Clique aqui para simular",
     "fromPrice": "a partir de",
     "perHourSuffix": "/h",
     "perKmSuffix": "/km",
@@ -213,13 +213,13 @@
     },
     "step1Title": "Qual serviço você precisa?",
     "step1Hint": "Toque em uma modalidade para avançar.",
-    "step1Continue": "Continuar com {{service}}",
+    "step1Continue": "Próximo passo",
     "step2Title": "De onde você sai?",
     "step2ServiceLabel": "Serviço selecionado",
     "originLabel": "Onde vamos buscar você?",
     "originPlaceholder": "Digite a rua e o número",
     "originError": "Escolha na lista o endereço exato de embarque (rua com número ou nome do local).",
-    "nextDestination": "Próximo: Destino",
+    "nextDestination": "Próximo passo",
     "step3Title": "Para onde você vai?",
     "leavingFrom": "Saindo de",
     "destinationLabel": "Para onde você vai?",
@@ -231,7 +231,7 @@
     "demoDistanceError": "Informe uma distância aproximada em quilômetros para simular.",
     "step2RouteTitle": "Qual é o seu trajeto?",
     "step2RouteHint": "Informe o ponto de partida e o destino para calcularmos a distância.",
-    "nextDateTime": "Próximo: Data e hora",
+    "nextDateTime": "Próximo passo",
     "step4Title": "Qual dia e horário?",
     "step4Hint": "Agendamentos são feitos com pelo menos 6 horas de antecedência.",
     "dateLabel": "Data do compromisso",
@@ -272,7 +272,7 @@
       "minimumApplied": "Valor mínimo aplicado"
     },
     "changeSchedule": "Alterar horário",
-    "continueToBook": "Continuar para agendar",
+    "continueToBook": "Próximo passo",
     "step6Title": "Seus dados para confirmar",
     "step6Hint": "Ao confirmar, seu pedido entra direto na agenda do Gil.",
     "clientNameLabel": "Seu nome completo",
@@ -368,7 +368,7 @@
       "rateTierLabel": "Faixa de preço",
       "estimatedTotal": "Valor estimado",
       "pendingValue": "Informe o trajeto",
-      "continueBtn": "Continuar",
+      "continueBtn": "Próximo passo",
       "expandTicket": "Ver resumo completo",
       "collapseTicket": "Fechar resumo",
       "disclaimer": "Valor estimado, sujeito à confirmação."
@@ -421,11 +421,13 @@
       "melhor_idade": "Ida, espera e volta, com ajuda para entrar e sair do carro.",
       "corporativo": "Motorista por hora para a sua empresa.",
       "passeios_viagens": "Passeios e viagens, com o motorista o dia todo."
-    }
+    },
+    "choose": "Escolher",
+    "chosen": "Escolhido ✓"
   },
   "calloutBanner": {
     "text": "Já sabe para onde vai? Veja o valor agora.",
-    "cta": "Simular valor"
+    "cta": "Clique aqui e simule"
   },
   "howItWorks": {
     "eyebrow": "05 · Passo a passo",
@@ -504,7 +506,7 @@
     "eyebrow": "Vila Velha · Vitória · Grande Vitória",
     "title": "Seu próximo compromisso já pode ter motorista.",
     "text": "Agende com antecedência e viaje com tranquilidade, pontualidade e hora marcada.",
-    "ctaPrimary": "Simular meu valor",
+    "ctaPrimary": "Clique aqui e simule seu valor",
     "ctaSecondary": "Falar no WhatsApp",
     "buttonSingle": "Agendar meu transporte",
     "disclaimerNote": "Valores estimados, sujeitos à confirmação."
@@ -526,7 +528,7 @@
   },
   "floatingWhatsApp": {
     "label": "Falar com o Gil no WhatsApp",
-    "simulatePill": "Simular valor",
+    "simulatePill": "Simular meu valor",
     "defaultMessage": "Olá, Gil! Vim pelo site da GFS Drive Service e gostaria de agendar um transporte."
   },
   "drawer": {
@@ -558,7 +560,7 @@
     "familyCta": "Simular agendamento para um familiar",
     "callOrWhatsApp": "Ligar ou chamar no WhatsApp agora",
     "callPhone": "Ligar por telefone: {{phone}}",
-    "simulateButton": "Simular o valor",
+    "simulateButton": "Clique aqui e simule o valor",
     "whatsappMessage": "Olá, Gil. Gostaria de agendar um atendimento Melhor Idade com Cuidado pelo site da GFS Drive Service."
   },
   "qrPage": {

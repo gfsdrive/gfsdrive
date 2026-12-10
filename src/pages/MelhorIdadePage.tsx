@@ -155,7 +155,7 @@ export const MelhorIdadePage: React.FC<MelhorIdadePageProps> = ({
           <button
             type="button"
             onClick={(e) => onSimulateMelhorIdade(true, e.currentTarget)}
-            className="min-h-[52px] px-6 inline-flex items-center justify-center gap-2.5 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base font-medium rounded-[4px] transition-colors gfs-btn-slide"
+            className="min-h-[52px] px-6 inline-flex items-center justify-center gap-2.5 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base font-medium rounded-[4px] transition-colors gfs-btn-slide gfs-cta"
           >
             <Calculator className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
             <span>{t('seniorPage.familyCta')}</span>
@@ -172,7 +172,7 @@ export const MelhorIdadePage: React.FC<MelhorIdadePageProps> = ({
           <button
             type="button"
             onClick={(e) => onSimulateMelhorIdade(false, e.currentTarget)}
-            className="min-h-[48px] px-6 inline-flex items-center justify-center gap-2 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base font-medium rounded-[4px] transition-colors whitespace-nowrap shrink-0 gfs-btn-slide"
+            className="min-h-[48px] px-6 inline-flex items-center justify-center gap-2 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base font-medium rounded-[4px] transition-colors whitespace-nowrap shrink-0 gfs-btn-slide gfs-cta"
           >
             <Calculator className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{t('calloutBanner.cta')}</span>
@@ -184,7 +184,7 @@ export const MelhorIdadePage: React.FC<MelhorIdadePageProps> = ({
             href={whatsappMelhorIdadeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full min-h-[56px] px-6 py-3.5 inline-flex items-center justify-center gap-3 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base sm:text-lg font-medium rounded-[4px] transition-colors text-center gfs-btn-slide"
+            className="w-full min-h-[56px] px-6 py-3.5 inline-flex items-center justify-center gap-3 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base sm:text-lg font-medium rounded-[4px] transition-colors text-center gfs-btn-slide gfs-cta"
           >
             <MessageCircle className="w-5 h-5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <span>{t('seniorPage.callOrWhatsApp')}</span>
@@ -201,7 +201,7 @@ export const MelhorIdadePage: React.FC<MelhorIdadePageProps> = ({
           <button
             type="button"
             onClick={(e) => onSimulateMelhorIdade(false, e.currentTarget)}
-            className="w-full min-h-[56px] px-6 py-3.5 inline-flex items-center justify-center gap-3 bg-[var(--midnight)] hover:bg-[#222830] text-white text-base sm:text-lg font-medium rounded-[4px] transition-colors text-center gfs-btn-slide"
+            className="w-full min-h-[56px] px-6 py-3.5 inline-flex items-center justify-center gap-3 bg-[var(--midnight)] hover:bg-[#222830] text-white text-base sm:text-lg font-medium rounded-[4px] transition-colors text-center gfs-btn-slide gfs-cta"
           >
             <Calculator className="w-5 h-5 text-[var(--champagne)] shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <span>{t('seniorPage.simulateButton')}</span>

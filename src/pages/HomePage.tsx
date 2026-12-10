@@ -265,8 +265,9 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
                   onClick={(e) =>
                     openDrawer({ startAtStep: 1, origemFluxo: 'site', qrBanner: false }, e.currentTarget)
                   }
-                  className="min-h-[52px] px-7 inline-flex items-center justify-center gap-2 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-sm uppercase tracking-[0.14em] font-medium rounded-[4px] transition-colors whitespace-nowrap gfs-btn-slide"
+                  className="min-h-[52px] px-7 inline-flex items-center justify-center gap-2 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-sm uppercase tracking-[0.14em] font-medium rounded-[4px] transition-colors whitespace-nowrap gfs-btn-slide gfs-cta gfs-cta-pulse"
                 >
+                  <Calculator className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   {t('hero.ctaPrimary')}
                   <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
                 </button>
@@ -297,7 +298,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
                   id={miniServiceId}
                   value={miniServico}
                   onChange={(e) => setMiniServico(e.target.value as ServiceId)}
-                  className="w-full h-[46px] pl-3 pr-8 appearance-none bg-[#13181E] text-white border border-white/15 focus:border-[var(--champagne)] focus:outline-none rounded-[4px] text-sm cursor-pointer truncate"
+                  className="w-full h-[56px] pl-3 pr-8 appearance-none bg-[#13181E] text-white border border-white/15 focus:border-[var(--champagne)] focus:outline-none rounded-[6px] text-base cursor-pointer truncate"
                 >
                   {SERVICOS.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -316,7 +317,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
             <div className="md:col-span-2 lg:col-span-1">
               <label
                 htmlFor={miniOriginId}
-                className="block text-[11px] uppercase tracking-[0.14em] text-[var(--champagne)] mb-1.5"
+                className="block text-sm font-semibold text-[var(--champagne)] mb-1.5"
               >
                 {t('hero.miniSim.originLabel')}
               </label>
@@ -326,14 +327,14 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
                 value={miniOrigem}
                 onChange={(e) => setMiniOrigem(e.target.value)}
                 placeholder={t('hero.miniSim.originPlaceholder')}
-                className="w-full h-[46px] px-3 bg-[#13181E] text-white placeholder:text-white/50 border border-white/15 focus:border-[var(--champagne)] focus:outline-none rounded-[4px] text-sm"
+                className="w-full h-[56px] px-3 bg-[#13181E] text-white placeholder:text-white/70 border border-white/15 focus:border-[var(--champagne)] focus:outline-none rounded-[6px] text-base"
               />
             </div>
 
             <div className="md:col-span-2 lg:col-span-1">
               <label
                 htmlFor={miniDestId}
-                className="block text-[11px] uppercase tracking-[0.14em] text-[var(--champagne)] mb-1.5"
+                className="block text-sm font-semibold text-[var(--champagne)] mb-1.5"
               >
                 {t('hero.miniSim.destLabel')}
               </label>
@@ -343,14 +344,14 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
                 value={miniDestino}
                 onChange={(e) => setMiniDestino(e.target.value)}
                 placeholder={t('hero.miniSim.destPlaceholder')}
-                className="w-full h-[46px] px-3 bg-[#13181E] text-white placeholder:text-white/50 border border-white/15 focus:border-[var(--champagne)] focus:outline-none rounded-[4px] text-sm"
+                className="w-full h-[56px] px-3 bg-[#13181E] text-white placeholder:text-white/70 border border-white/15 focus:border-[var(--champagne)] focus:outline-none rounded-[6px] text-base"
               />
             </div>
 
             <div className="md:col-span-4 lg:col-span-1">
               <label
                 htmlFor={miniDateId}
-                className="block text-[11px] uppercase tracking-[0.14em] text-[var(--champagne)] mb-1.5"
+                className="block text-sm font-semibold text-[var(--champagne)] mb-1.5"
               >
                 {t('hero.miniSim.dateTimeLabel')}
               </label>
@@ -360,7 +361,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
                   type="date"
                   value={miniData}
                   onChange={(e) => setMiniData(e.target.value)}
-                  className="flex-[1.35] min-w-[138px] h-[46px] px-2.5 bg-[#13181E] text-white border border-white/15 focus:border-[var(--champagne)] focus:outline-none rounded-[4px] text-sm tabular-nums [color-scheme:dark]"
+                  className="flex-[1.35] min-w-[138px] h-[56px] px-2.5 bg-[#13181E] text-white border border-white/15 focus:border-[var(--champagne)] focus:outline-none rounded-[6px] text-base tabular-nums [color-scheme:dark]"
                 />
                 <input
                   id={miniTimeId}
@@ -368,7 +369,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
                   aria-label={t('simulator.timeOutLabel')}
                   value={miniHora}
                   onChange={(e) => setMiniHora(e.target.value)}
-                  className="flex-[0.85] min-w-[94px] h-[46px] px-2.5 bg-[#13181E] text-white border border-white/15 focus:border-[var(--champagne)] focus:outline-none rounded-[4px] text-sm tabular-nums [color-scheme:dark]"
+                  className="flex-[0.85] min-w-[94px] h-[56px] px-2.5 bg-[#13181E] text-white border border-white/15 focus:border-[var(--champagne)] focus:outline-none rounded-[6px] text-base tabular-nums [color-scheme:dark]"
                 />
               </div>
             </div>
@@ -376,7 +377,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
             <div className="md:col-span-2 lg:col-span-1">
               <button
                 type="submit"
-                className="w-full h-[46px] px-6 inline-flex items-center justify-center gap-2 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] font-medium text-sm tracking-[0.02em] rounded-[4px] transition-colors whitespace-nowrap gfs-btn-slide"
+                className="w-full h-[56px] px-6 inline-flex items-center justify-center gap-2 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] font-medium text-sm tracking-[0.02em] rounded-[4px] transition-colors whitespace-nowrap gfs-btn-slide gfs-cta"
               >
                 <Calculator className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>{t('hero.miniSim.submitLabel')}</span>
@@ -397,7 +398,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
                 onClick={(e) =>
                   openDrawer({ startAtStep: 1, origemFluxo: 'site', qrBanner: false }, e.currentTarget)
                 }
-                className="w-full min-h-[54px] px-6 inline-flex items-center justify-center gap-2.5 bg-[var(--champagne)] text-[var(--midnight)] text-base font-medium tracking-[0.04em] rounded-[4px]"
+                className="w-full min-h-[54px] px-6 inline-flex items-center justify-center gap-2.5 bg-[var(--champagne)] text-[var(--midnight)] text-base font-medium tracking-[0.04em] rounded-[4px] gfs-cta gfs-cta-pulse"
               >
                 <Calculator className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>{t('hero.miniSim.mobileButton')}</span>
@@ -564,7 +565,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
                     <button
                       type="button"
                       onClick={block.cta.onClick}
-                      className="min-h-[56px] px-7 inline-flex items-center justify-center gap-2.5 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base sm:text-lg font-medium rounded-[4px] transition-colors gfs-btn-slide"
+                      className="min-h-[56px] px-7 inline-flex items-center justify-center gap-2.5 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base sm:text-lg font-medium rounded-[4px] transition-colors gfs-btn-slide gfs-cta"
                     >
                       <span>{block.cta.label}</span>
                       <ArrowRight className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
@@ -682,7 +683,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
                           e.currentTarget
                         )
                       }
-                      className="w-full min-h-[52px] px-4 inline-flex items-center justify-center gap-2 border border-white/40 hover:border-[var(--champagne)] hover:bg-[var(--champagne)] text-white hover:text-[var(--midnight)] text-base font-medium rounded-[4px] transition-colors"
+                      className="w-full min-h-[52px] px-4 inline-flex items-center justify-center gap-2 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base font-medium rounded-[4px] transition-colors gfs-cta"
                     >
                       <span>{t('services.ctaSimulate')}</span>
                       <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
@@ -710,7 +711,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
             onClick={(e) =>
               openDrawer({ startAtStep: 1, origemFluxo: 'site', qrBanner: false }, e.currentTarget)
             }
-            className="min-h-[52px] px-7 inline-flex items-center justify-center gap-2.5 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base font-medium rounded-[4px] transition-colors whitespace-nowrap shrink-0 gfs-btn-slide"
+            className="min-h-[52px] px-7 inline-flex items-center justify-center gap-2.5 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base font-medium rounded-[4px] transition-colors whitespace-nowrap shrink-0 gfs-btn-slide gfs-cta"
           >
             <Calculator className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{t('calloutBanner.cta')}</span>
@@ -807,7 +808,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
               href={SITE_CONFIG.WHATSAPP_GROUP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[52px] px-7 inline-flex items-center justify-center gap-3 border border-[var(--champagne)] hover:bg-[var(--champagne)] text-white hover:text-[var(--midnight)] text-base font-medium rounded-[4px] transition-colors whitespace-nowrap shrink-0 gfs-btn-slide"
+              className="min-h-[52px] px-7 inline-flex items-center justify-center gap-3 border border-[var(--champagne)] hover:bg-[var(--champagne)] text-white hover:text-[var(--midnight)] text-base font-medium rounded-[4px] transition-colors whitespace-nowrap shrink-0 gfs-btn-slide gfs-cta"
             >
               <MessageCircle className="w-5 h-5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <span>{t('vip.cta')}</span>
@@ -937,7 +938,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
             onClick={(e) =>
               openDrawer({ startAtStep: 1, origemFluxo: 'site', qrBanner: false }, e.currentTarget)
             }
-            className="min-h-[60px] px-10 inline-flex items-center justify-center bg-[var(--midnight)] hover:bg-[#1E252D] text-white text-base sm:text-lg uppercase tracking-[0.14em] font-medium rounded-[4px] transition-colors gfs-btn-slide"
+            className="min-h-[60px] px-10 inline-flex items-center justify-center bg-[var(--midnight)] hover:bg-[#1E252D] text-white text-base sm:text-lg uppercase tracking-[0.14em] font-medium rounded-[4px] transition-colors gfs-btn-slide gfs-cta"
           >
             {t('finalCta.buttonSingle')}
           </button>

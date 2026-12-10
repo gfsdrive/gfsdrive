@@ -43,7 +43,7 @@
     "seloEletrico": "100% electric",
     "title": "You set the time. We take care of the rest.",
     "subtitle": "Pre-booked rides in a brand-new electric car, with a driver who takes you there, waits for you and brings you back. No surge pricing, no last-minute cancellations.",
-    "ctaPrimary": "Get a quote",
+    "ctaPrimary": "Click here to get your price",
     "ctaSecondary": "Message us on WhatsApp",
     "selo1": "Brand-new BYD Yuan Plus",
     "selo2": "Agreed fare upfront",
@@ -57,8 +57,8 @@
       "destLabel": "Going to",
       "destPlaceholder": "Where are you going?",
       "dateTimeLabel": "Date & pickup",
-      "submitLabel": "See fare",
-      "mobileButton": "Get a quote",
+      "submitLabel": "Click to see the price",
+      "mobileButton": "Click here to get your price",
       "mobileHelper": "No sign-up. Instant estimate."
     },
     "interactive": {
@@ -118,7 +118,7 @@
     "contact": "Contact"
   },
   "mobileBar": {
-    "simulate": "Get a quote",
+    "simulate": "Get my price",
     "whatsapp": "WhatsApp"
   },
   "seniorHighlight": {
@@ -133,7 +133,7 @@
     "title": "Choose how you want to travel",
     "subtitle": "Five ways to book GFS Drive Service across Vila Velha, Vitória and Espírito Santo. All rides by prior appointment.",
     "idealLabel": "Best suited for",
-    "ctaSimulate": "Quote this service",
+    "ctaSimulate": "Click here to get a price",
     "fromPrice": "from",
     "perHourSuffix": "/h",
     "perKmSuffix": "/km",
@@ -213,13 +213,13 @@
     },
     "step1Title": "Which service do you need?",
     "step1Hint": "Select an option below to continue.",
-    "step1Continue": "Continue with {{service}}",
+    "step1Continue": "Next step",
     "step2Title": "Where should we pick you up?",
     "step2ServiceLabel": "Selected service",
     "originLabel": "Where should we pick you up?",
     "originPlaceholder": "Type the street and number",
     "originError": "Pick the exact pickup address from the list (street and number or place name).",
-    "nextDestination": "Next: Destination",
+    "nextDestination": "Next step",
     "step3Title": "Where are you heading?",
     "leavingFrom": "Picking up from",
     "destinationLabel": "Where are you going?",
@@ -231,7 +231,7 @@
     "demoDistanceError": "Please enter an approximate distance in kilometers.",
     "step2RouteTitle": "What is your route?",
     "step2RouteHint": "Enter your pickup point and destination so we can calculate the distance.",
-    "nextDateTime": "Next: Date & time",
+    "nextDateTime": "Next step",
     "step4Title": "Which date and time?",
     "step4Hint": "Bookings require at least 6 hours' advance notice.",
     "dateLabel": "Appointment date",
@@ -272,7 +272,7 @@
       "minimumApplied": "Minimum fare applied"
     },
     "changeSchedule": "Change schedule",
-    "continueToBook": "Continue to book",
+    "continueToBook": "Next step",
     "step6Title": "Your contact details",
     "step6Hint": "When you confirm, your request goes straight to Gil's calendar.",
     "clientNameLabel": "Your full name",
@@ -368,7 +368,7 @@
       "rateTierLabel": "Rate tier",
       "estimatedTotal": "Estimated fare",
       "pendingValue": "Enter your route",
-      "continueBtn": "Continue",
+      "continueBtn": "Next step",
       "expandTicket": "View full summary",
       "collapseTicket": "Close summary",
       "disclaimer": "Estimated fare, subject to confirmation."
@@ -421,11 +421,13 @@
       "melhor_idade": "Round trip with wait, with help getting in and out of the car.",
       "corporativo": "Hourly driver for your company.",
       "passeios_viagens": "Day trips and travel, with the driver all day."
-    }
+    },
+    "choose": "Choose",
+    "chosen": "Chosen ✓"
   },
   "calloutBanner": {
     "text": "Know where you are going? Check your price now.",
-    "cta": "Get a quote"
+    "cta": "Click here for a quote"
   },
   "howItWorks": {
     "eyebrow": "05 · Process",
@@ -504,7 +506,7 @@
     "eyebrow": "Vila Velha · Vitória · Espírito Santo",
     "title": "Your next appointment can have a driver.",
     "text": "Reserve ahead and travel in quiet electric comfort with guaranteed punctuality.",
-    "ctaPrimary": "Get a quote",
+    "ctaPrimary": "Click here to get your price",
     "ctaSecondary": "Message us on WhatsApp",
     "buttonSingle": "Book my ride",
     "disclaimerNote": "Estimated fares, subject to confirmation."
@@ -526,7 +528,7 @@
   },
   "floatingWhatsApp": {
     "label": "Message Gil on WhatsApp",
-    "simulatePill": "Get a quote",
+    "simulatePill": "Get my price",
     "defaultMessage": "Hi Gil! I found GFS Drive Service on your website and would like to book a ride."
   },
   "drawer": {
@@ -558,7 +560,7 @@
     "familyCta": "Quote a ride for a family member",
     "callOrWhatsApp": "Call or message on WhatsApp now",
     "callPhone": "Call by phone: {{phone}}",
-    "simulateButton": "Get a fare estimate",
+    "simulateButton": "Click here to get the price",
     "whatsappMessage": "Hi Gil. I would like to book Senior Care Rides through the GFS Drive Service website."
   },
   "qrPage": {

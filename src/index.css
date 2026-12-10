@@ -183,3 +183,45 @@ a:focus-visible,
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* ===== Botões principais: grandes, com cara de botão (público 60+) ===== */
+.gfs-cta {
+  min-height: 60px !important;
+  font-size: 1.125rem !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 0 #8a6d3f, 0 10px 22px rgba(0, 0, 0, 0.28);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.2s ease;
+}
+.gfs-cta:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #8a6d3f, 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.gfs-cta:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+.gfs-cta svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+header .gfs-cta {
+  min-height: 48px !important;
+  font-size: 1rem !important;
+  box-shadow: 0 3px 0 #8a6d3f;
+}
+.bg-\[var\(--midnight\)\].gfs-cta {
+  box-shadow: 0 4px 0 #000000, 0 10px 22px rgba(0, 0, 0, 0.28);
+}
+@keyframes gfs-cta-pulse {
+  0%, 100% { box-shadow: 0 4px 0 #8a6d3f, 0 0 0 0 rgba(194, 164, 114, 0.65); }
+  60% { box-shadow: 0 4px 0 #8a6d3f, 0 0 0 12px rgba(194, 164, 114, 0); }
+}
+.gfs-cta-pulse {
+  animation: gfs-cta-pulse 2.4s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gfs-cta-pulse { animation: none; }
+}

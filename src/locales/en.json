@@ -95,8 +95,9 @@
     "brandNewUnit": "km",
     "brandNewLabel": "Brand-new car",
     "advanceValue": "1",
-    "advanceUnit": "driver",
-    "advanceLabel": "Direct service with Gil, from start to finish"
+    "advanceUnit": "care",
+    "advanceLabel": "Attentive and patient from start to finish",
+    "advanceText": "Personal"
   },
   "blocks": {
     "interiorTitle": "Comfort in the back seat",

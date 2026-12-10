@@ -163,6 +163,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
     {
       key: 'advance',
       value: 1,
+      text: t('stats.advanceText') as string | undefined,
       suffix: '',
       unit: t('stats.advanceUnit'),
       label: t('stats.advanceLabel'),
@@ -421,7 +422,11 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
               >
                 <VerticalDottedConnector height={42} className="mb-3" />
                 <div className="font-brand font-thin text-5xl lg:text-6xl text-white leading-none tabular-nums inline-flex items-baseline">
-                  <AnimatedCounter target={item.value} />
+                  {'text' in item && item.text ? (
+                    <span className="text-4xl lg:text-5xl font-light">{item.text}</span>
+                  ) : (
+                    <AnimatedCounter target={item.value} />
+                  )}
                   {item.suffix && <span>{item.suffix}</span>}
                   <sup className="text-lg lg:text-xl font-light text-[var(--champagne)] ml-1.5 -top-5">
                     {item.unit}
@@ -448,7 +453,11 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
                 >
                   <VerticalDottedConnector height={26} className="mb-2.5" />
                   <div className="font-brand font-thin text-5xl text-white leading-none tabular-nums inline-flex items-baseline">
-                    <AnimatedCounter target={item.value} />
+                    {'text' in item && item.text ? (
+                      <span className="text-4xl lg:text-5xl font-light">{item.text}</span>
+                    ) : (
+                      <AnimatedCounter target={item.value} />
+                    )}
                     {item.suffix && <span>{item.suffix}</span>}
                     <sup className="text-lg font-light text-[var(--champagne)] ml-1 -top-5">
                       {item.unit}

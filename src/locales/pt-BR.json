@@ -95,8 +95,9 @@
     "brandNewUnit": "km",
     "brandNewLabel": "Carro novo, sem um detalhe",
     "advanceValue": "1",
-    "advanceUnit": "motorista",
-    "advanceLabel": "Atendimento direto com o Gil, do início ao fim"
+    "advanceUnit": "humanizado",
+    "advanceLabel": "Com atenção e paciência do início ao fim",
+    "advanceText": "Atendimento"
   },
   "blocks": {
     "interiorTitle": "Conforto no banco de trás",

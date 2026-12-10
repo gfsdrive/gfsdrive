@@ -460,8 +460,12 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
   const valorTempo = valorPrimeiraHora + valorTempoAdicional;
   const horasTotais = Number((minutosCobrados / 60).toFixed(2));
 
-  // 5) PASSEIOS E VIAGENS
+  // 5) PASSEIOS E VIAGENS: hora trabalhada + km percorrido, com acréscimo fora do horário 06h às 18h
   if (input.servicoId === 'passeios_viagens') {
+    const pv = PRECOS.passeiosViagens;
+    const horaPV = pv.hora[tipoDia];
+    const kmPV = pv.km[tipoDia];
+
     const kmIdaVoltaBase = Math.max(0, input.distanciaIdaVoltaKm ?? input.distanciaTrechoKm * 2);
     const aplicarMargem = input.aplicarMargemPasseio !== false;
     const kmComMargem = aplicarMargem
@@ -474,14 +478,24 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
       alertas.push({ tipo: 'viagem_longa', bloqueante: false });
     }
 
-    const kmCobradosTrajeto = isPasseio ? 0 : kmComMargem;
-    const valorTrajetoKm = Number((kmCobradosTrajeto * kmBase).toFixed(2));
-    const valorAdicionalNoturno = Number(
-      ((valorTrajetoKm + valorDeslocamento) * pctNoturnoKm + valorTempo * pctNoturnoHora).toFixed(2)
+    const valorPrimeiraHoraPV = horaPV;
+    const valorTempoAdicionalPV = Number(
+      (blocosAdicionais * horaPV * PRECOS.fracaoDoValorHora).toFixed(2)
     );
-    const valorEstimado = arredondarValorFinalParaCima(
-      valorTempo + valorTrajetoKm + valorDeslocamento + valorAdicionalNoturno
-    );
+    const valorTrajetoKm = Number((kmComMargem * kmPV).toFixed(2));
+    const subtotal = valorPrimeiraHoraPV + valorTempoAdicionalPV + valorTrajetoKm + valorDeslocamento;
+
+    const inicioHorario = timeStringToMinutes(pv.horario.inicio);
+    const fimHorario = timeStringToMinutes(pv.horario.fim);
+    const foraDoHorario = startMin < inicioHorario || startMin + duracaoMin > fimHorario;
+    const pctFora = foraDoHorario ? pv.acrescimoForaHorario[tipoDia] : 0;
+    const valorAcrescimoFora = Number((subtotal * pctFora).toFixed(2));
+    const valorEstimado = arredondarValorFinalParaCima(subtotal + valorAcrescimoFora);
+
+    // Passeios e Viagens não usam a tabela de alta/baixa demanda nem o noturno das 20h
+    const alertasPV = alertas.filter((al) => al.tipo !== 'mudanca_faixa' && al.tipo !== 'noturno');
+    alertas.length = 0;
+    alertas.push(...alertasPV);
 
     return resultado(
       valorEstimado,
@@ -490,18 +504,19 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
         distanciaBaseKm: kmIdaVoltaBase,
         distanciaConsideradaKm: kmComMargem,
         margemSegurancaKm: margemKm,
-        kmCobradosTrajeto,
-        valorKmUnitario: kmBase,
+        kmCobradosTrajeto: kmComMargem,
+        valorKmUnitario: kmPV,
         valorTrajetoKm,
         horasTotais,
-        valorPrimeiraHora,
+        valorPrimeiraHora: valorPrimeiraHoraPV,
         blocosAdicionais30Min: blocosAdicionais,
-        valorTempoAdicional,
+        valorTempoAdicional: valorTempoAdicionalPV,
         valorDeslocamento,
-        percentualNoturnoAplicado: pctNoturnoExibicao,
-        valorAdicionalNoturno,
+        percentualNoturnoAplicado: Math.round(pctFora * 100),
+        valorAdicionalNoturno: valorAcrescimoFora,
+        temNoturno: false,
       },
-      cruzouFaixas,
+      false,
       sucesso
     );
   }

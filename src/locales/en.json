@@ -269,7 +269,8 @@
       "nightSurcharge": "Night surcharge (after 8 PM)",
       "totalEstimated": "Estimated total",
       "longTrip": "Ride longer than 1 hour",
-      "minimumApplied": "Minimum fare applied"
+      "minimumApplied": "Minimum fare applied",
+      "outsideHoursSurcharge": "Outside-hours surcharge (6 AM to 6 PM)"
     },
     "changeSchedule": "Change schedule",
     "continueToBook": "Continue to book",
@@ -342,8 +343,8 @@
       "madrugada": "Late-night service: price to be confirmed by Gil",
       "tabela_indisponivel": "Weekend or holiday quote confirmed via WhatsApp",
       "transporte_agendado": "Scheduled Ride (one way: distance + pickup travel, with minimum fare)",
-      "passeio": "Day Trip (up to 150 km total distance: time + dispatch fee only)",
-      "viagem": "Regional Travel (over 150 km: full mileage + time + dispatch fee)",
+      "passeio": "Day trip (hours worked + distance; surcharge outside 6 AM to 6 PM)",
+      "viagem": "Trip (hours worked + distance; surcharge outside 6 AM to 6 PM)",
       "compromisso": "Round trip with wait time (distance + first hour + 30-min blocks + pickup travel)"
     },
     "bands": {

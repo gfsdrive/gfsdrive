@@ -269,7 +269,8 @@
       "nightSurcharge": "Acréscimo noturno (após 20h)",
       "totalEstimated": "Total estimado",
       "longTrip": "Trajeto acima de 1 hora",
-      "minimumApplied": "Valor mínimo aplicado"
+      "minimumApplied": "Valor mínimo aplicado",
+      "outsideHoursSurcharge": "Acréscimo fora do horário (06h às 18h)"
     },
     "changeSchedule": "Alterar horário",
     "continueToBook": "Continuar para agendar",
@@ -342,8 +343,8 @@
       "madrugada": "Atendimento de madrugada: valor a confirmar pelo Gil",
       "tabela_indisponivel": "Orçamento de fim de semana ou feriado confirmado pelo WhatsApp",
       "transporte_agendado": "Transporte Agendado (somente ida: km rodado + deslocamento até você, com valor mínimo)",
-      "passeio": "Passeio (até 150 km no percurso total: apenas tempo à disposição + deslocamento)",
-      "viagem": "Viagem (acima de 150 km: quilometragem total + tempo à disposição + deslocamento)",
+      "passeio": "Passeio (hora trabalhada + km percorrido; acréscimo fora do horário das 06h às 18h)",
+      "viagem": "Viagem (hora trabalhada + km percorrido; acréscimo fora do horário das 06h às 18h)",
       "compromisso": "Ida, espera e volta (quilometragem + primeira hora + blocos de 30 min + deslocamento)"
     },
     "bands": {

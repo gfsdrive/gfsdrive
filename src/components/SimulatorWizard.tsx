@@ -940,12 +940,35 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
                 </dd>
               </div>
 
+              {activeCalculation.detalhamento.valorAcrescimoTempoTransporte > 0 && (
+                <div className="py-2 flex items-baseline justify-between gap-3">
+                  <dt className="text-[#E6E6E6]/85">{t('simulator.breakdown.longTrip')}</dt>
+                  <dd className="font-medium text-white whitespace-nowrap">
+                    {formatMoneyDisplay(activeCalculation.detalhamento.valorAcrescimoTempoTransporte)}
+                  </dd>
+                </div>
+              )}
+
               <div className="py-2 flex items-baseline justify-between gap-3">
-                <dt className="text-[#E6E6E6]/85">{t('simulator.breakdown.nightSurcharge')}</dt>
+                <dt className="text-[#E6E6E6]/85">
+                  {activeCalculation.detalhamento.regraKey === 'passeio' ||
+                  activeCalculation.detalhamento.regraKey === 'viagem'
+                    ? t('simulator.breakdown.outsideHoursSurcharge')
+                    : t('simulator.breakdown.nightSurcharge')}
+                </dt>
                 <dd className="font-medium text-white whitespace-nowrap">
                   {formatMoneyDisplay(activeCalculation.detalhamento.valorAdicionalNoturno)}
                 </dd>
               </div>
+
+              {activeCalculation.detalhamento.minimoAplicado && (
+                <div className="py-2 flex items-baseline justify-between gap-3">
+                  <dt className="text-[#E6E6E6]/85">{t('simulator.breakdown.minimumApplied')}</dt>
+                  <dd className="font-medium text-white whitespace-nowrap">
+                    {formatMoneyDisplay(activeCalculation.valorEstimado)}
+                  </dd>
+                </div>
+              )}
 
               <div className="py-2.5 flex items-baseline justify-between gap-3">
                 <dt className="font-medium text-white">{t('simulator.breakdown.totalEstimated')}</dt>

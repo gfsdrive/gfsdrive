@@ -423,7 +423,8 @@
       "passeios_viagens": "Day trips and travel, with the driver all day."
     },
     "choose": "Choose",
-    "chosen": "Chosen ✓"
+    "chosen": "Chosen ✓",
+    "mapsUnavailable": "We couldn't load the map right now. Distance is always calculated by Google Maps, so please try again shortly or contact Gil."
   },
   "calloutBanner": {
     "text": "Know where you are going? Check your price now.",

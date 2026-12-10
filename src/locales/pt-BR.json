@@ -423,7 +423,8 @@
       "passeios_viagens": "Passeios e viagens, com o motorista o dia todo."
     },
     "choose": "Escolher",
-    "chosen": "Escolhido ✓"
+    "chosen": "Escolhido ✓",
+    "mapsUnavailable": "Não conseguimos carregar o mapa agora. A distância é sempre calculada pelo Google Maps, então tente de novo em instantes ou fale com o Gil."
   },
   "calloutBanner": {
     "text": "Já sabe para onde vai? Veja o valor agora.",

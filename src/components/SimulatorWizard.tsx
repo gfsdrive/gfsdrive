@@ -164,7 +164,11 @@ const MapsRouteCalculatorBridge: React.FC<RouteComputeTriggerProps> = ({
         });
 
         const firstRoute = oneWayRes?.routes?.[0];
-        if (!firstRoute || typeof firstRoute.distanceMeters !== 'number') {
+        if (
+          !firstRoute ||
+          typeof firstRoute.distanceMeters !== 'number' ||
+          typeof firstRoute.durationMillis !== 'number'
+        ) {
           if (!cancelled) {
             window.clearTimeout(timeoutId);
             onError();
@@ -175,7 +179,7 @@ const MapsRouteCalculatorBridge: React.FC<RouteComputeTriggerProps> = ({
         const oneWayKm = Math.max(0.5, Number((firstRoute.distanceMeters / 1000).toFixed(1)));
         const oneWayDurationMin = Math.max(
           5,
-          Math.round((firstRoute.durationMillis ?? oneWayKm * 120000) / 60000)
+          Math.round(firstRoute.durationMillis / 60000)
         );
 
         let roundTripKm = oneWayKm * 2;
@@ -188,11 +192,15 @@ const MapsRouteCalculatorBridge: React.FC<RouteComputeTriggerProps> = ({
               fields: ['distanceMeters'],
             });
             const returnMeters = returnRes?.routes?.[0]?.distanceMeters;
-            if (typeof returnMeters === 'number') {
-              roundTripKm = Number((oneWayKm + returnMeters / 1000).toFixed(1));
-            }
+            if (typeof returnMeters !== 'number') throw new Error('sem rota de volta');
+            roundTripKm = Number((oneWayKm + returnMeters / 1000).toFixed(1));
           } catch {
-            // Mantém estimativa de ida e volta 2x
+            // Distância sempre do Google Maps: sem rota de volta, não estima
+            if (!cancelled) {
+              window.clearTimeout(timeoutId);
+              onError();
+            }
+            return;
           }
         }
 
@@ -206,11 +214,15 @@ const MapsRouteCalculatorBridge: React.FC<RouteComputeTriggerProps> = ({
               fields: ['distanceMeters'],
             });
             const dispMeters = dispRes?.routes?.[0]?.distanceMeters;
-            if (typeof dispMeters === 'number') {
-              displacementKm = Number((dispMeters / 1000).toFixed(1));
-            }
+            if (typeof dispMeters !== 'number') throw new Error('sem rota de deslocamento');
+            displacementKm = Number((dispMeters / 1000).toFixed(1));
           } catch {
-            displacementKm = 0;
+            // Deslocamento sempre do Google Maps: sem rota, não calcula o valor
+            if (!cancelled) {
+              window.clearTimeout(timeoutId);
+              onError();
+            }
+            return;
           }
         }
 
@@ -440,27 +452,8 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
     }
 
     if (!mapsAvailable) {
-      const kmNum = Math.max(0.5, Number(distanciaManualKm.replace(',', '.')) || 12);
-      const minEst = Math.max(10, Math.round(kmNum * 2.1));
-      setDistanciaTrechoKm(kmNum);
-      setDistanciaIdaVoltaKm(kmNum * 2);
-      setDeslocamentoKm(0);
-      setDuracaoDeslocamentoMin(minEst);
-
-      const res = calcularPreco({
-        servicoId,
-        distanciaTrechoKm: kmNum,
-        distanciaIdaVoltaKm: servicoAtual.idaEVolta ? kmNum * 2 : undefined,
-        deslocamentoKm: 0,
-        dataSaida,
-        horaSaida,
-        horaRetorno: servicoAtual.temRetorno ? horaRetorno : undefined,
-        retornoOutroDia: false,
-        duracaoDeslocamentoMin: minEst,
-        aplicarMargemPasseio: true,
-      });
-      setCalculo(res);
-      if (res.sucesso) markFirstCalculated();
+      // Sem Google Maps não há distância confiável: não calcula valor
+      setCalculo(null);
       return;
     }
 
@@ -480,25 +473,9 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
       });
       setCalculo(res);
       if (res.sucesso) markFirstCalculated();
-    } else if (origemLatLng && destinoLatLng && !calculandoRota) {
-      const est = estimateHaversineKm(origemLatLng, destinoLatLng);
-      if (est) {
-        const minEst = Math.max(10, Math.round(est * 2.1));
-        const res = calcularPreco({
-          servicoId,
-          distanciaTrechoKm: est,
-          distanciaIdaVoltaKm: servicoAtual.idaEVolta ? est * 2 : undefined,
-          deslocamentoKm,
-          dataSaida,
-          horaSaida,
-          horaRetorno: servicoAtual.temRetorno ? horaRetorno : undefined,
-          retornoOutroDia: false,
-          duracaoDeslocamentoMin: minEst,
-          aplicarMargemPasseio: true,
-        });
-        setCalculo(res);
-        if (res.sucesso) markFirstCalculated();
-      }
+    } else {
+      // Só mostra valor com a distância real do Google Maps (nada de estimativa em linha reta)
+      setCalculo(null);
     }
   }, [
     mapsAvailable,
@@ -599,14 +576,10 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
         return;
       }
       if (!mapsAvailable) {
-        const km = Number(distanciaManualKm.replace(',', '.'));
-        if (!km || km <= 0) {
-          setStepErrorKey('simulator.demoDistanceError');
-          return;
-        }
-      } else {
-        triggerMapsCalculationIfNeeded(false);
+        setStepErrorKey('simulator.mapsUnavailable');
+        return;
       }
+      triggerMapsCalculationIfNeeded(false);
       setStep(3);
       return;
     }
@@ -1362,47 +1335,8 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
             />
 
             {!mapsAvailable && (
-              <div className="p-5 rounded-[4px] bg-white border border-[var(--champagne)] space-y-3">
-                <div className="flex items-start gap-2.5">
-                  <AlertTriangle
-                    className="w-5 h-5 text-[var(--champagne-on-light)] shrink-0 mt-1"
-                    strokeWidth={1.5}
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <p className="text-base font-medium text-[var(--midnight)]">
-                      {t('simulator.demoTitle')}
-                    </p>
-                    <p className="text-sm sm:text-base text-[var(--text-muted-on-light)]">
-                      {t('simulator.demoHint')}
-                    </p>
-                  </div>
-                </div>
-                <div>
-                  <label
-                    htmlFor={demoKmId}
-                    className="block text-base font-medium text-[var(--midnight)] mb-1.5"
-                  >
-                    {t('simulator.demoDistanceLabel')}
-                  </label>
-                  <input
-                    id={demoKmId}
-                    type="number"
-                    min="1"
-                    step="0.5"
-                    value={distanciaManualKm}
-                    onChange={(e) => {
-                      setDistanciaManualKm(e.target.value);
-                      setStepErrorKey('');
-                    }}
-                    className="w-full sm:w-56 min-h-[54px] px-3 py-2.5 text-lg font-medium tabular-nums bg-[var(--ivory)] text-[var(--midnight)] border border-[var(--border-light)] focus:border-[var(--midnight)] focus:outline-none rounded-[4px]"
-                  />
-                </div>
-                {stepErrorKey === 'simulator.demoDistanceError' && (
-                  <p role="alert" className="text-base font-medium text-red-700">
-                    {t(stepErrorKey)}
-                  </p>
-                )}
+              <div role="alert" className="p-4 rounded-[8px] border border-red-300 bg-red-50 text-base text-red-800">
+                {t('simulator.mapsUnavailable')}
               </div>
             )}
 

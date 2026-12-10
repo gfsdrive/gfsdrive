@@ -66,9 +66,9 @@ export const PRECOS = {
 
   /** Serviços por hora */
   tempoMinimoMinutos: 60,
-  fracaoMinutos: 30,
-  /** Cada 30 min após a 1ª hora = esta fração do valor da hora da dinâmica */
-  fracaoDoValorHora: 0.5,
+  /** Após a 1ª hora, cobra por hora cheia iniciada (1h10 = 2 horas) */
+  fracaoMinutos: 60,
+  fracaoDoValorHora: 1,
 
   /**
    * Passeios e Viagens: hora trabalhada + km percorrido (sem tabela de alta/baixa demanda).

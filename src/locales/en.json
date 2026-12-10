@@ -264,7 +264,7 @@
     "breakdown": {
       "routeLine": "Distance ({{km}} x {{unit}})",
       "firstHour": "First hour",
-      "extraTime": "Additional time ({{count}} x 30 min)",
+      "extraTime": "Additional hours ({{count}} h)",
       "displacement": "Pickup dispatch fee ({{km}})",
       "nightSurcharge": "Night surcharge (after 8 PM)",
       "totalEstimated": "Estimated total",
@@ -345,7 +345,7 @@
       "transporte_agendado": "Scheduled Ride (one way: distance + pickup travel, with minimum fare)",
       "passeio": "Day trip (hours worked + distance; surcharge outside 6 AM to 6 PM)",
       "viagem": "Trip (hours worked + distance; surcharge outside 6 AM to 6 PM)",
-      "compromisso": "Round trip with wait time (distance + first hour + 30-min blocks + pickup travel)"
+      "compromisso": "Round trip with wait time (distance + hours worked + pickup travel)"
     },
     "bands": {
       "dia_util_baixa": "Weekday, standard hours",

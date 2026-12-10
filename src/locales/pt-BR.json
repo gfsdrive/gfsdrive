@@ -264,7 +264,7 @@
     "breakdown": {
       "routeLine": "Trajeto ({{km}} x {{unit}})",
       "firstHour": "Primeira hora",
-      "extraTime": "Tempo adicional ({{count}} x 30 min)",
+      "extraTime": "Horas adicionais ({{count}} h)",
       "displacement": "Deslocamento até você ({{km}})",
       "nightSurcharge": "Acréscimo noturno (após 20h)",
       "totalEstimated": "Total estimado",
@@ -345,7 +345,7 @@
       "transporte_agendado": "Transporte Agendado (somente ida: km rodado + deslocamento até você, com valor mínimo)",
       "passeio": "Passeio (hora trabalhada + km percorrido; acréscimo fora do horário das 06h às 18h)",
       "viagem": "Viagem (hora trabalhada + km percorrido; acréscimo fora do horário das 06h às 18h)",
-      "compromisso": "Ida, espera e volta (quilometragem + primeira hora + blocos de 30 min + deslocamento)"
+      "compromisso": "Ida, espera e volta (quilometragem + horas trabalhadas + deslocamento)"
     },
     "bands": {
       "dia_util_baixa": "Dia útil, horário tranquilo",

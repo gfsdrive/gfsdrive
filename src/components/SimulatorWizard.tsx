@@ -561,6 +561,10 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
     setStepErrorKey('');
 
     if (step === 1) {
+      if (!escolhaFeita) {
+        setStepErrorKey('simulator.chooseServiceError');
+        return;
+      }
       setStep(2);
       return;
     }
@@ -598,6 +602,11 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
       setStep(4);
     }
   };
+
+  const [escolhaFeita, setEscolhaFeita] = useState(false);
+  useEffect(() => {
+    if (step > 1) setEscolhaFeita(true);
+  }, [step]);
 
   const validarDadosCliente = (): boolean => {
     const errors: Record<string, string> = {};
@@ -1226,7 +1235,7 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
 
             <div className="grid grid-cols-1 gap-3">
               {SERVICOS.map((srv) => {
-                const selected = srv.id === servicoId;
+                const selected = escolhaFeita && srv.id === servicoId;
                 const IconComp = getServiceIcon(srv.id);
                 return (
                   <button
@@ -1234,6 +1243,7 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
                     type="button"
                     onClick={() => {
                       setServicoId(srv.id);
+                      setEscolhaFeita(true);
                       setStepErrorKey('');
                       setStep(2);
                     }}
@@ -1276,7 +1286,13 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
               })}
             </div>
 
-            <div className={`${isDrawer ? 'hidden md:flex' : 'hidden lg:flex'} justify-end pt-1`}>
+            {stepErrorKey === 'simulator.chooseServiceError' && (
+              <p role="alert" className="text-base font-medium text-red-700">
+                {t(stepErrorKey)}
+              </p>
+            )}
+
+            <div className={`${!escolhaFeita ? 'hidden' : isDrawer ? 'hidden md:flex' : 'hidden lg:flex'} justify-end pt-1`}>
               <button
                 type="button"
                 onClick={handleNextStep}

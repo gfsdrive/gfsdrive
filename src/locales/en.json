@@ -428,9 +428,10 @@
       "corporativo": "Hourly driver for your company.",
       "passeios_viagens": "Day trips and travel, with the driver all day."
     },
-    "choose": "Choose",
+    "choose": "Click here to choose",
     "chosen": "Chosen ✓",
-    "mapsUnavailable": "We couldn't load the map right now. Distance is always calculated by Google Maps, so please try again shortly or contact Gil."
+    "mapsUnavailable": "We couldn't load the map right now. Distance is always calculated by Google Maps, so please try again shortly or contact Gil.",
+    "chooseServiceError": "Choose a service above to continue."
   },
   "calloutBanner": {
     "text": "Know where you are going? Check your price now.",

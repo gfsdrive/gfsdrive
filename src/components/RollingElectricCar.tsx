@@ -548,8 +548,7 @@ export const RollingElectricCar: React.FC<RollingElectricCarProps> = ({
                   loading={mode === 'hero' ? 'eager' : 'lazy'}
                   decoding="async"
                   referrerPolicy="no-referrer"
-                  className="w-full h-auto block cursor-pointer"
-                  onClick={() => mode === 'hero' && handleToggleLights()}
+                  className="w-full h-auto block"
                 />
 
                 {/* Faixa diagonal suave de brilho na lataria, mascarada pela própria silhueta */}
@@ -721,32 +720,6 @@ export const RollingElectricCar: React.FC<RollingElectricCarProps> = ({
               );
             })}
 
-            <span className="hidden sm:inline-block w-px h-3.5 bg-white/15" aria-hidden="true" />
-
-            <button
-              type="button"
-              onClick={handleToggleLights}
-              aria-pressed={lightsPinnedOn}
-              className={`py-1.5 text-sm font-medium transition-colors inline-flex items-center gap-2 ${
-                lightsPinnedOn
-                  ? 'text-white font-medium'
-                  : 'text-[#E6E6E6]/75 hover:text-white'
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                  lightsPinnedOn
-                    ? 'bg-[#E9F3FF] shadow-[0_0_8px_rgba(233,243,255,0.9)]'
-                    : 'bg-[var(--titanium)]/55'
-                }`}
-              />
-              <span>
-                {lightsPinnedOn
-                  ? t('hero.interactive.lightsOn')
-                  : t('hero.interactive.lightsOff')}
-              </span>
-            </button>
           </div>
 
           <div className="min-h-[44px] flex items-center justify-center pt-2.5">

@@ -139,12 +139,26 @@ function doPost(e) {
 
     cache.put(chave, String(qtd + 1), 600);
 
-    // Aviso por e-mail para o Gil
+    // Aviso por e-mail para o Gil, com link pronto para confirmar no WhatsApp do cliente
+    let tel = String(d.telefone).replace(/\D/g, '');
+    if (tel.length <= 11) tel = '55' + tel;
+    const quando = Utilities.formatDate(inicio, CONFIG.FUSO, 'dd/MM/yyyy') + ' às ' +
+      Utilities.formatDate(inicio, CONFIG.FUSO, 'HH:mm');
+    const msgCliente = 'Olá, ' + d.nome + '! Aqui é o Gil, da GFS Drive Service. ' +
+      'Confirmo o seu agendamento de ' + d.servicoNome + ' no dia ' + quando +
+      ', embarque em ' + d.origem + '. Valor estimado: ' + valorTxt + '. Qualquer dúvida, é só chamar por aqui.';
+    const linkWhats = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(msgCliente);
     MailApp.sendEmail({
       to: CONFIG.EMAIL_GIL,
       subject: 'Novo agendamento: ' + d.servicoNome + ' | ' +
         Utilities.formatDate(inicio, CONFIG.FUSO, 'dd/MM HH:mm') + ' | ' + d.nome,
-      body: linhas.join('\n'),
+      body: 'DATA: ' + quando + '\n\nCONFIRMAR COM O CLIENTE NO WHATSAPP:\n' + linkWhats +
+        '\n\n' + linhas.join('\n'),
+      htmlBody: '<p style="font-size:18px"><b>' + quando + '</b> | ' + d.servicoNome + ' | ' + d.nome + '</p>' +
+        '<p><a href="' + linkWhats + '" style="display:inline-block;padding:14px 22px;background:#25D366;color:#fff;' +
+        'font-size:18px;font-weight:bold;border-radius:8px;text-decoration:none">Confirmar com o cliente no WhatsApp</a></p>' +
+        '<pre style="font-family:Arial,sans-serif;font-size:15px;white-space:pre-wrap">' +
+        linhas.join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre>',
     });
 
     return json_({ ok: true, id: evento.getId() });

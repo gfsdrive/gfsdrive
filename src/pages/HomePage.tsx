@@ -24,6 +24,7 @@ import {
 } from '../components/DottedConnector';
 import { Reveal } from '../components/Reveal';
 import { RollingElectricCar } from '../components/RollingElectricCar';
+import { CarShowcase } from '../components/CarShowcase';
 import { SectionDotNav } from '../components/SectionDotNav';
 import { SimulatorWizard } from '../components/SimulatorWizard';
 
@@ -179,7 +180,11 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
       asset: MEDIA_ASSETS.secaoInterior,
       textFirstOnDesktop: true,
       panelClass: 'bg-[var(--steel)]',
-      cta: null as null | { label: string; onClick: () => void },
+      cta: {
+        label: t('blocks.simulateCta'),
+        onClick: (el?: HTMLElement) =>
+          openDrawer({ servicoId: 'transporte_agendado', startAtStep: 2, origemFluxo: 'site', qrBanner: false }, el),
+      } as null | { label: string; onClick: (el?: HTMLElement) => void },
     },
     {
       id: 'waiting',
@@ -188,7 +193,11 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
       asset: MEDIA_ASSETS.secaoEspera,
       textFirstOnDesktop: false,
       panelClass: 'bg-[var(--steel-dark)]',
-      cta: null as null | { label: string; onClick: () => void },
+      cta: {
+        label: t('blocks.simulateCta'),
+        onClick: (el?: HTMLElement) =>
+          openDrawer({ servicoId: 'compromisso', startAtStep: 2, origemFluxo: 'site', qrBanner: false }, el),
+      },
     },
     {
       id: 'senior',
@@ -209,7 +218,11 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
       asset: MEDIA_ASSETS.secaoViagens,
       textFirstOnDesktop: false,
       panelClass: 'bg-[var(--steel-dark)]',
-      cta: null as null | { label: string; onClick: () => void },
+      cta: {
+        label: t('blocks.simulateCta'),
+        onClick: (el?: HTMLElement) =>
+          openDrawer({ servicoId: 'passeios_viagens', startAtStep: 2, origemFluxo: 'site', qrBanner: false }, el),
+      },
     },
   ];
 
@@ -272,6 +285,30 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
                   {t('hero.ctaPrimary')}
                   <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
                 </button>
+              </div>
+            </div>
+
+            {/* Mobile: texto e botão antes do carro */}
+            <div className="md:hidden space-y-3.5 text-left">
+              <p className="eyebrow text-[var(--champagne)]">{t('hero.eyebrow')}</p>
+              <h1 className="font-brand font-medium text-2xl sm:text-3xl text-white leading-[1.14]">
+                {t('hero.title')}
+              </h1>
+              <p className="text-base text-[#E6E6E6] leading-relaxed">{t('hero.subtitle')}</p>
+              <div className="pt-2 space-y-2">
+                <button
+                  type="button"
+                  onClick={(e) =>
+                    openDrawer({ startAtStep: 1, origemFluxo: 'site', qrBanner: false }, e.currentTarget)
+                  }
+                  className="w-full min-h-[54px] px-6 inline-flex items-center justify-center gap-2.5 bg-[var(--champagne)] text-[var(--midnight)] text-base font-medium tracking-[0.04em] rounded-[4px] gfs-cta gfs-cta-pulse"
+                >
+                  <Calculator className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{t('hero.miniSim.mobileButton')}</span>
+                </button>
+                <p className="text-sm text-[#E6E6E6]/85 text-center">
+                  {t('hero.miniSim.mobileHelper')}
+                </p>
               </div>
             </div>
 
@@ -386,29 +423,6 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
             </div>
           </form>
 
-          {/* Mobile: título, botão Champagne amplo abaixo do carro e linha de apoio */}
-          <div className="md:hidden mt-7 space-y-3.5 text-left">
-            <p className="eyebrow text-[var(--champagne)]">{t('hero.eyebrow')}</p>
-            <h1 className="font-brand font-medium text-2xl sm:text-3xl text-white leading-[1.14]">
-              {t('hero.title')}
-            </h1>
-            <p className="text-base text-[#E6E6E6] leading-relaxed">{t('hero.subtitle')}</p>
-            <div className="pt-2 space-y-2">
-              <button
-                type="button"
-                onClick={(e) =>
-                  openDrawer({ startAtStep: 1, origemFluxo: 'site', qrBanner: false }, e.currentTarget)
-                }
-                className="w-full min-h-[54px] px-6 inline-flex items-center justify-center gap-2.5 bg-[var(--champagne)] text-[var(--midnight)] text-base font-medium tracking-[0.04em] rounded-[4px] gfs-cta gfs-cta-pulse"
-              >
-                <Calculator className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span>{t('hero.miniSim.mobileButton')}</span>
-              </button>
-              <p className="text-sm text-[#E6E6E6]/85 text-center">
-                {t('hero.miniSim.mobileHelper')}
-              </p>
-            </div>
-          </div>
         </div>
 
         {/* ==================== FAIXA DE NÚMEROS (3 COLUNAS DESKTOP / SNAP CAROUSEL MOBILE) ==================== */}
@@ -573,7 +587,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
                       <div className="pt-2 mt-auto">
                         <button
                           type="button"
-                          onClick={block.cta.onClick}
+                          onClick={(e) => block.cta?.onClick(e.currentTarget)}
                           className="min-h-[56px] px-7 inline-flex items-center justify-center gap-2.5 bg-[var(--champagne)] hover:bg-[#D1B483] text-[var(--midnight)] text-base sm:text-lg font-medium rounded-[4px] transition-colors gfs-btn-slide gfs-cta"
                         >
                           <span>{block.cta.label}</span>
@@ -591,43 +605,9 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
 
       {/* ==================== CONHEÇA O CARRO ==================== */}
       <section id="o-carro" aria-labelledby="carro-titulo" className="bg-[var(--midnight)] py-16 sm:py-24">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
-          <Reveal>
-            <figure className="space-y-2">
-              <img
-                src={MEDIA_ASSETS.carroDestaque.src}
-                srcSet={`${MEDIA_ASSETS.carroDestaque.srcSmall} 900w, ${MEDIA_ASSETS.carroDestaque.src} 1800w`}
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                alt={t(MEDIA_ASSETS.carroDestaque.altKey)}
-                loading="lazy"
-                decoding="async"
-                width={1800}
-                height={1017}
-                className="w-full aspect-[16/10] object-cover rounded-[14px]"
-              />
-              <figcaption className="text-sm text-[#E6E6E6]/70">{t('car.caption')}</figcaption>
-            </figure>
-          </Reveal>
-          <Reveal>
-            <div className="space-y-6">
-              <div className="space-y-3">
-                <span className="eyebrow text-[var(--champagne)] block">{t('car.eyebrow')}</span>
-                <h2 id="carro-titulo" className="font-brand font-semibold text-3xl sm:text-4xl text-white leading-tight">
-                  {t('car.title')}
-                </h2>
-                <p className="text-lg text-[#E6E6E6] leading-relaxed">{t('car.text')}</p>
-              </div>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {(t('car.items', { returnObjects: true }) as { titulo: string; texto: string }[]).map((it) => (
-                  <li key={it.titulo} className="p-4 rounded-[10px] bg-white/[0.05] border border-white/10">
-                    <p className="text-lg font-semibold text-[var(--champagne)]">{it.titulo}</p>
-                    <p className="text-base text-[#E6E6E6] mt-1">{it.texto}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
-        </div>
+        <Reveal>
+          <CarShowcase />
+        </Reveal>
       </section>
 
       {/* ==================== 5 SERVIÇOS EM CARDS ESCUROS + CARROSSEL MOBILE ==================== */}

@@ -41,10 +41,10 @@
     "carro": "The car"
   },
   "hero": {
-    "eyebrow": "Private chauffeur by appointment · Vila Velha & Vitória, Brazil",
+    "eyebrow": "Vila Velha · Vitória, Brazil",
     "seloEletrico": "100% electric",
-    "title": "You set the time. We take care of the rest.",
-    "subtitle": "Pre-booked rides in a brand-new electric car, with a driver who takes you there, waits for you and brings you back. No surge pricing, no last-minute cancellations.",
+    "title": "Your time. Our care.",
+    "subtitle": "Private chauffeur in a brand-new electric car. We take you, wait and bring you back.",
     "ctaPrimary": "Click here to get your price",
     "ctaSecondary": "Message us on WhatsApp",
     "selo1": "Brand-new BYD Yuan Plus",
@@ -110,7 +110,8 @@
     "tripsTitle": "Day Trips & Travel",
     "tripsText": "A driver all day for Domingos Martins, Pedra Azul, Venda Nova do Imigrante and the coast.",
     "eyebrow": "Why GFS",
-    "sectionTitle": "Comfort and care on every ride"
+    "sectionTitle": "Comfort and care on every ride",
+    "simulateCta": "Get a price for this"
   },
   "dotNav": {
     "label": "Section navigation",
@@ -635,6 +636,10 @@
         "titulo": "Air conditioning",
         "texto": "A pleasant temperature from start to finish."
       }
-    ]
+    ],
+    "videoCta": "Watch the official video",
+    "videoTitle": "Official BYD Yuan Plus video",
+    "videoCaption": "Official video from the BYD Auto Brasil YouTube channel.",
+    "tapHint": "Tap each item to learn more:"
   }
 }

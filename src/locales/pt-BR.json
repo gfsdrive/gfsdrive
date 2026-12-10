@@ -41,10 +41,10 @@
     "carro": "O carro"
   },
   "hero": {
-    "eyebrow": "Motorista particular com hora marcada · Vila Velha e Vitória",
+    "eyebrow": "Vila Velha · Vitória",
     "seloEletrico": "100% elétrico",
-    "title": "Você marca o horário. A gente cuida do resto.",
-    "subtitle": "Transporte agendado em carro elétrico 0 km, com motorista que te leva, espera e traz de volta. Sem tarifa surpresa e sem cancelamento de última hora.",
+    "title": "Seu horário. Nosso cuidado.",
+    "subtitle": "Motorista particular em carro elétrico 0 km. Leva, espera e traz você de volta.",
     "ctaPrimary": "Clique aqui e simule seu valor",
     "ctaSecondary": "Falar no WhatsApp",
     "selo1": "BYD Yuan Plus 0 km",
@@ -110,7 +110,8 @@
     "tripsTitle": "Passeios e Viagens",
     "tripsText": "Motorista o dia todo para Domingos Martins, Pedra Azul, Venda Nova do Imigrante e praias do litoral.",
     "eyebrow": "Por que a GFS",
-    "sectionTitle": "Conforto e cuidado em cada trajeto"
+    "sectionTitle": "Conforto e cuidado em cada trajeto",
+    "simulateCta": "Simular este serviço"
   },
   "dotNav": {
     "label": "Navegação por seções",
@@ -635,6 +636,10 @@
         "titulo": "Ar-condicionado",
         "texto": "Temperatura agradável do começo ao fim do trajeto."
       }
-    ]
+    ],
+    "videoCta": "Assistir vídeo oficial",
+    "videoTitle": "Vídeo oficial BYD Yuan Plus",
+    "videoCaption": "Vídeo oficial do canal BYD Auto Brasil no YouTube.",
+    "tapHint": "Toque em cada item para saber mais:"
   }
 }

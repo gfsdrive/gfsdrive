@@ -124,6 +124,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, lang, onChangeLang }
         <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-[var(--titanium)]">
           <p>{t('footer.disclaimer')}</p>
           <div className="flex items-center gap-6 shrink-0">
+            <a href="/privacidade.html" className="py-1.5 min-h-[40px] inline-flex items-center text-[#E6E6E6] hover:text-white underline underline-offset-4">
+              {lang === 'en' ? 'Privacy policy' : 'Política de privacidade'}
+            </a>
             {HABILITAR_INGLES && (
               <div className="inline-flex items-center gap-2 text-sm">
                 <button

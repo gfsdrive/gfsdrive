@@ -14,6 +14,8 @@ const CONFIG = {
   CALENDAR_ID: 'primary',
   EMAIL_GIL: 'gfsdriveservice@gmail.com',
   FUSO: 'America/Sao_Paulo',
+  // ID do cliente OAuth do login com Google (o mesmo do site)
+  GOOGLE_CLIENT_ID: '539653124077-cv3k17j393s9e6nhttoep1enn1e6ei86.apps.googleusercontent.com',
 
   // Folga antes e depois de cada agendamento (deslocamento entre clientes), em minutos
   FOLGA_MIN: 30,
@@ -76,6 +78,10 @@ function doPost(e) {
     }
     if (!d.consentimento) return json_({ ok: false, erro: 'sem_consentimento' });
 
+    // Login com Google obrigatório (segurança do motorista)
+    const conta = verificarGoogle_(d.googleIdToken);
+    if (!conta) return json_({ ok: false, erro: 'login_google' });
+
     const inicio = new Date(d.inicio);
     const fim = new Date(d.fim);
     if (isNaN(inicio) || isNaN(fim) || fim <= inicio) return json_({ ok: false, erro: 'horario_invalido' });
@@ -107,6 +113,8 @@ function doPost(e) {
       d.alertas && d.alertas.length ? 'ALERTAS: ' + d.alertas.join(' / ') : '',
       '',
       'CLIENTE: ' + d.nome,
+      'CONTA GOOGLE VERIFICADA: ' + conta.email + (conta.nome ? ' (' + conta.nome + ')' : ''),
+      conta.foto ? 'FOTO DO CLIENTE: ' + conta.foto : '',
       'TELEFONE: ' + d.telefone + '  (WhatsApp: https://wa.me/' + String(d.telefone).replace(/\D/g, '') + ')',
       d.email ? 'E-MAIL: ' + d.email : '',
       d.passageiroNome ? 'PASSAGEIRO: ' + d.passageiroNome + ' ' + (d.passageiroTelefone || '') : '',
@@ -154,7 +162,8 @@ function doPost(e) {
         Utilities.formatDate(inicio, CONFIG.FUSO, 'dd/MM HH:mm') + ' | ' + d.nome,
       body: 'DATA: ' + quando + '\n\nCONFIRMAR COM O CLIENTE NO WHATSAPP:\n' + linkWhats +
         '\n\n' + linhas.join('\n'),
-      htmlBody: '<p style="font-size:18px"><b>' + quando + '</b> | ' + d.servicoNome + ' | ' + d.nome + '</p>' +
+      htmlBody: (conta.foto ? '<p><img src="' + conta.foto + '" width="96" height="96" style="border-radius:48px" alt="Foto do cliente"></p>' : '') +
+        '<p style="font-size:18px"><b>' + quando + '</b> | ' + d.servicoNome + ' | ' + d.nome + '</p>' +
         '<p><a href="' + linkWhats + '" style="display:inline-block;padding:14px 22px;background:#25D366;color:#fff;' +
         'font-size:18px;font-weight:bold;border-radius:8px;text-decoration:none">Confirmar com o cliente no WhatsApp</a></p>' +
         '<pre style="font-family:Arial,sans-serif;font-size:15px;white-space:pre-wrap">' +
@@ -170,6 +179,24 @@ function doPost(e) {
 }
 
 /* ---------- utilitários ---------- */
+function verificarGoogle_(token) {
+  if (!token) return null;
+  try {
+    const r = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(token), {
+      muteHttpExceptions: true,
+    });
+    if (r.getResponseCode() !== 200) return null;
+    const p = JSON.parse(r.getContentText());
+    const okEmissor = p.iss === 'accounts.google.com' || p.iss === 'https://accounts.google.com';
+    if (p.aud !== CONFIG.GOOGLE_CLIENT_ID || !okEmissor) return null;
+    if (String(p.email_verified) !== 'true') return null;
+    if (Number(p.exp) * 1000 < Date.now()) return null;
+    return { email: p.email, nome: p.name || '', foto: p.picture || '' };
+  } catch (err) {
+    return null;
+  }
+}
+
 function agenda_() {
   return CONFIG.CALENDAR_ID === 'primary'
     ? CalendarApp.getDefaultCalendar()
@@ -184,4 +211,5 @@ function json_(obj) {
 function autorizar() {
   agenda_().getName();
   MailApp.getRemainingDailyQuota();
+  UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=teste', { muteHttpExceptions: true });
 }

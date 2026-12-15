@@ -388,7 +388,7 @@
     "clientEmailLabel": "Seu e-mail (opcional)",
     "clientEmailHint": "Informe para receber o convite na sua agenda.",
     "clientEmailError": "Digite um e-mail válido ou deixe em branco.",
-    "consentLabel": "Autorizo o uso dos meus dados apenas para realizar e confirmar este agendamento.",
+    "consentLabel": "Autorizo o uso dos meus dados (nome, WhatsApp, e-mail e foto da conta Google) apenas para realizar e confirmar este agendamento e para a segurança do motorista.",
     "consentError": "Para continuar, marque a autorização de uso dos dados.",
     "sending": "Reservando seu horário...",
     "bookingErrors": {
@@ -397,7 +397,8 @@
       "muitas_tentativas": "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.",
       "campo_obrigatorio": "Faltou preencher algum dado. Confira e tente de novo.",
       "nao_configurado": "O agendamento on-line está em configuração. Fale com o Gil pelo WhatsApp.",
-      "generico": "Não conseguimos registrar agora. Tente de novo em instantes."
+      "generico": "Não conseguimos registrar agora. Tente de novo em instantes.",
+      "login_google": "Sua conta Google não foi confirmada. Entre de novo com o Google e tente outra vez."
     },
     "successTitle": "Pedido de agendamento recebido.",
     "successText": "O Gil vai conferir os detalhes e confirmar com você pelo WhatsApp informado. Guarde o resumo abaixo.",
@@ -431,7 +432,15 @@
     "choose": "Clique aqui para escolher",
     "chosen": "Escolhido ✓",
     "mapsUnavailable": "Não conseguimos carregar o mapa agora. A distância é sempre calculada pelo Google Maps, então tente de novo em instantes ou fale com o Gil.",
-    "chooseServiceError": "Escolha um serviço acima para continuar."
+    "chooseServiceError": "Escolha um serviço acima para continuar.",
+    "google": {
+      "title": "Entre com sua conta Google para confirmar",
+      "text": "Para a segurança do motorista, todo agendamento precisa de uma conta Google. É rápido: toque no botão abaixo.",
+      "ok": "Conta Google confirmada",
+      "switch": "Trocar conta",
+      "required": "Toque em \"Continuar com o Google\" acima para confirmar o agendamento.",
+      "loadError": "Não foi possível carregar o login do Google. Verifique sua internet e recarregue a página."
+    }
   },
   "calloutBanner": {
     "text": "Já sabe para onde vai? Veja o valor agora.",

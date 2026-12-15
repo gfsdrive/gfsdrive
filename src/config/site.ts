@@ -8,6 +8,9 @@ export const SITE = {
   instagramLink: 'https://www.instagram.com/gfs.drive/',
 } as const;
 
+/** ID público do cliente OAuth (login com Google). Não é segredo. */
+export const GOOGLE_CLIENT_ID = '539653124077-cv3k17j393s9e6nhttoep1enn1e6ei86.apps.googleusercontent.com';
+
 export const HABILITAR_INGLES = true;
 
 export const SITE_CONFIG = {

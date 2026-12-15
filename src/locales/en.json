@@ -388,7 +388,7 @@
     "clientEmailLabel": "Your email (optional)",
     "clientEmailHint": "Add it to receive a calendar invite.",
     "clientEmailError": "Enter a valid email or leave it blank.",
-    "consentLabel": "I authorize the use of my data only to make and confirm this booking.",
+    "consentLabel": "I allow my data (name, WhatsApp, Google account email and photo) to be used only to make and confirm this booking and for the driver's safety.",
     "consentError": "To continue, please check the data authorization box.",
     "sending": "Booking your time slot...",
     "bookingErrors": {
@@ -397,7 +397,8 @@
       "muitas_tentativas": "Too many attempts. Please wait a few minutes and try again.",
       "campo_obrigatorio": "Some information is missing. Please check and try again.",
       "nao_configurado": "Online booking is being set up. Please message Gil on WhatsApp.",
-      "generico": "We couldn't save your booking right now. Please try again shortly."
+      "generico": "We couldn't save your booking right now. Please try again shortly.",
+      "login_google": "Your Google account could not be confirmed. Sign in with Google again and retry."
     },
     "successTitle": "Booking request received.",
     "successText": "Gil will review the details and confirm with you on WhatsApp. Keep the summary below.",
@@ -431,7 +432,15 @@
     "choose": "Click here to choose",
     "chosen": "Chosen ✓",
     "mapsUnavailable": "We couldn't load the map right now. Distance is always calculated by Google Maps, so please try again shortly or contact Gil.",
-    "chooseServiceError": "Choose a service above to continue."
+    "chooseServiceError": "Choose a service above to continue.",
+    "google": {
+      "title": "Sign in with Google to confirm",
+      "text": "For the driver's safety, every booking needs a Google account. It is quick: tap the button below.",
+      "ok": "Google account confirmed",
+      "switch": "Switch account",
+      "required": "Tap \"Continue with Google\" above to confirm your booking.",
+      "loadError": "Could not load Google sign-in. Check your connection and reload the page."
+    }
   },
   "calloutBanner": {
     "text": "Know where you are going? Check your price now.",

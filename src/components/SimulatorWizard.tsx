@@ -1,3 +1,4 @@
+import { GoogleLoginCard, GoogleUser, googleUserValido } from './GoogleLoginCard';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'motion/react';
@@ -604,6 +605,19 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
   };
 
   const [escolhaFeita, setEscolhaFeita] = useState(false);
+  const [googleUser, setGoogleUser] = useState<GoogleUser | null>(null);
+  const [googleErro, setGoogleErro] = useState(false);
+  const googleCardRef = useRef<HTMLDivElement>(null);
+  const handleGoogleLogin = useCallback(
+    (u: GoogleUser | null) => {
+      setGoogleUser(u);
+      if (u) {
+        setGoogleErro(false);
+        setNomeCliente((prev) => (prev.trim() ? prev : u.nome));
+      }
+    },
+    [setNomeCliente]
+  );
   useEffect(() => {
     if (step > 1) setEscolhaFeita(true);
   }, [step]);
@@ -680,13 +694,21 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
       setStepErrorKey('');
       setStep(4);
       window.setTimeout(() => {
-        clientNameInputRef.current?.focus();
+        if (googleUserValido(googleUser)) clientNameInputRef.current?.focus();
+        else googleCardRef.current?.focus();
       }, 60);
       return;
     }
 
     if (calculo?.bloqueadoAntecedencia) {
       setErroEnvioKey('simulator.bookingErrors.antecedencia');
+      return;
+    }
+    if (!googleUserValido(googleUser)) {
+      setGoogleUser(null);
+      setGoogleErro(true);
+      googleCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      googleCardRef.current?.focus({ preventScroll: true });
       return;
     }
     if (!validarDadosCliente()) return;
@@ -702,12 +724,14 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
       honeypot,
       duracaoTrajetoMin: duracaoDeslocamentoMin,
       deslocamentoKm,
+      googleIdToken: googleUser.token,
     });
     setEnviando(false);
     if (resp.ok) {
       setSucessoAgenda({ inicio: resp.inicio, fim: resp.fim });
     } else {
-      const conhecidos = ['horario_ocupado', 'antecedencia', 'muitas_tentativas', 'campo_obrigatorio', 'nao_configurado'];
+      if (resp.erro === 'login_google') setGoogleUser(null);
+      const conhecidos = ['login_google', 'horario_ocupado', 'antecedencia', 'muitas_tentativas', 'campo_obrigatorio', 'nao_configurado'];
       setErroEnvioKey(
         `simulator.bookingErrors.${conhecidos.includes(resp.erro) ? resp.erro : 'generico'}`
       );
@@ -1650,6 +1674,13 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
                 </span>
               </div>
             )}
+
+            <GoogleLoginCard
+              ref={googleCardRef}
+              user={googleUser}
+              onLogin={handleGoogleLogin}
+              erro={googleErro}
+            />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>

@@ -193,6 +193,7 @@ export interface DadosAgenda {
   honeypot: string;
   duracaoTrajetoMin?: number;
   deslocamentoKm?: number;
+  googleIdToken: string;
 }
 
 function pad(n: number): string {
@@ -291,6 +292,7 @@ export async function enviarAgendamentoAgenda(
     passageiroTelefone: p.agendandoParaOutraPessoa ? p.telefonePassageiro?.trim() || '' : '',
     observacoes: p.observacoes?.trim() || '',
     consentimento: dados.consentimento,
+    googleIdToken: dados.googleIdToken,
   };
 
   try {

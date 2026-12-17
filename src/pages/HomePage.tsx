@@ -793,7 +793,7 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
         </div>
       </section>
 
-      {/* ==================== PARA QUEM É + VIP WHATSAPP ==================== */}
+      {/* ==================== PARA QUEM É ==================== */}
       <section
         aria-labelledby="para-quem-titulo"
         className="bg-[var(--midnight)] py-16 sm:py-24 border-t border-white/10"
@@ -825,26 +825,6 @@ export const HomePage: React.FC<HomePageProps> = ({ mapsAvailable, onNavigate })
                 </div>
               ))}
             </div>
-          </div>
-
-          <div className="bg-[var(--steel-dark)] border border-[var(--titanium)]/30 rounded-[4px] p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="max-w-2xl space-y-2.5">
-              <span className="eyebrow text-[var(--champagne)] block">{t('vip.eyebrow')}</span>
-              <h2 className="font-brand font-medium text-2xl sm:text-3xl text-white">
-                {t('vip.title')}
-              </h2>
-              <p className="text-base sm:text-lg text-[#E6E6E6] leading-relaxed">{t('vip.text')}</p>
-            </div>
-
-            <a
-              href={SITE_CONFIG.WHATSAPP_GROUP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-h-[52px] px-7 inline-flex items-center justify-center gap-3 border border-[var(--champagne)] hover:bg-[var(--champagne)] text-white hover:text-[var(--midnight)] text-base font-medium rounded-[4px] transition-colors whitespace-nowrap shrink-0 gfs-btn-slide gfs-cta"
-            >
-              <MessageCircle className="w-5 h-5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-              <span>{t('vip.cta')}</span>
-            </a>
           </div>
         </div>
       </section>

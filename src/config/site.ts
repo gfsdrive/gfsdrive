@@ -22,7 +22,6 @@ export const SITE_CONFIG = {
   TELEFONE_LIGACAO: `+${SITE.whatsappNumero}`,
   EMAIL: SITE.email,
   EMAIL_MAILTO_URL: `mailto:${SITE.email}?subject=Agendamento%20GFS%20Drive%20Service`,
-  WHATSAPP_GROUP_URL: 'https://chat.whatsapp.com/SUBSTITUIR_PELO_LINK_DO_GRUPO',
   INSTAGRAM_URL: SITE.instagramLink,
   INSTAGRAM_HANDLE: SITE.instagramUsuario,
   TEMPO_RESPOSTA_CONFIRMACAO_HORAS: 1,

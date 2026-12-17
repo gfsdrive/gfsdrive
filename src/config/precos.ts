@@ -14,24 +14,25 @@ export const PRECOS = {
   diasDeGreve: [] as string[],
 
   faixas: {
+    // Áudio do Gil (17/12): alta 06:00-09:30, 11:30-14:30 e 17:30-20:00; baixa 09:30-11:30 e 14:30-17:30
     alta: [
-      ['05:00', '09:30'],
-      ['11:30', '14:50'], // confirmado na foto da tabela (dia útil e fim de semana)
-      ['17:00', '19:59'],
+      ['06:00', '09:29'],
+      ['11:30', '14:29'],
+      ['17:30', '19:59'],
     ] as [string, string][],
     baixa: [
-      ['09:31', '11:29'],
-      ['14:51', '16:59'],
+      ['09:30', '11:29'],
+      ['14:30', '17:29'],
     ] as [string, string][],
     noturno: { inicio: '20:00', fim: '23:59' },
     /** Madrugada: o simulador não calcula; o pedido vai para a agenda como "valor a confirmar". */
-    semAtendimentoSimulador: [['00:00', '04:59']] as [string, string][],
+    semAtendimentoSimulador: [['00:00', '05:59']] as [string, string][],
   },
 
   /** Valor por km */
   km: {
-    util: { baixa: 2.0, alta: 3.5 },
-    especial: { baixa: 3.5, alta: 5.0 },
+    util: { baixa: 2.5, alta: 3.0 },
+    especial: { baixa: 3.0, alta: 4.0 },
   },
 
   /** Valor da hora */
@@ -48,7 +49,7 @@ export const PRECOS = {
 
   /** A partir das 20h */
   noturno: {
-    acrescimoKm: 0.4,
+    acrescimoKm: { util: 0.3, especial: 0.4 }, // áudio do Gil: 30% dia útil, 40% fim de semana/feriado/greve
     acrescimoHora: { util: 0.4, especial: 0.3 }, // confirmado: 40% dia útil, 30% fim de semana/feriado/greve
   },
 

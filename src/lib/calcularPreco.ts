@@ -304,7 +304,7 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
   // Valores base da dinâmica (sem o acréscimo noturno, que é somado à parte)
   const kmBase = PRECOS.km[tipoDia][faixa];
   const horaBase = PRECOS.hora[tipoDia][faixa];
-  const pctNoturnoKm = noturno ? PRECOS.noturno.acrescimoKm : 0;
+  const pctNoturnoKm = noturno ? PRECOS.noturno.acrescimoKm[tipoDia] : 0;
   const pctNoturnoHora = noturno ? PRECOS.noturno.acrescimoHora[tipoDia] : 0;
 
   const alertas: AlertaSimulacao[] = [];

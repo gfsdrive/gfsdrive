@@ -84,6 +84,8 @@ assert.equal(band('20:00'), 'alta_noturna');
   assert.equal(calcularPreco({ ...base, dataSaida: '2026-11-24', horaSaida: '21:00' }).valorEstimado, 19.5);
   assert.equal(calcularPreco({ ...base, dataSaida: '2026-11-28', horaSaida: '10:00' }).valorEstimado, 20);
   assert.equal(calcularPreco({ ...base, dataSaida: '2026-11-28', horaSaida: '21:00' }).valorEstimado, 28);
+  assert.equal(calcularPreco({ ...base, dataSaida: '2026-11-24', horaSaida: '03:00' }).valorEstimado, 30);
+  assert.equal(calcularPreco({ ...base, dataSaida: '2026-11-28', horaSaida: '03:00' }).valorEstimado, 30);
 }
 // 10c. Quartos de hora (exemplos do Gil): 24 min = 30, 48 min = 45, 53 min = 60
 for (const [fim, valor] of [['10:24', 30], ['10:48', 45], ['10:53', 60]] as const) {

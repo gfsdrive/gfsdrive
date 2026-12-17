@@ -49,7 +49,7 @@ export const PRECOS = {
   },
 
   /** Valor mínimo do Transporte Agendado (após 20h, soma o acréscimo noturno) */
-  minimo: { util: 15.0, especial: 20.0 },
+  minimo: { util: 15.0, especial: 20.0, madrugada: 30.0 },
 
   /** Deslocamento do ponto base do Gil até o embarque */
   deslocamento: {

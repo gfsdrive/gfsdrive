@@ -427,9 +427,12 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
       ((valorTrajetoKm + valorTempo + valorDeslocamento) * pctNoturno).toFixed(2)
     );
     const subtotal = valorTrajetoKm + valorTempo + valorDeslocamento + valorAdicionalNoturno;
-    const minimo = Number(
-      ((infoInicio.isEspecial ? PRECOS.minimo.especial : PRECOS.minimo.util) * (1 + pctNoturno)).toFixed(2)
-    );
+    const minimo =
+      faixa === 'madrugada'
+        ? PRECOS.minimo.madrugada
+        : Number(
+            ((infoInicio.isEspecial ? PRECOS.minimo.especial : PRECOS.minimo.util) * (1 + pctNoturno)).toFixed(2)
+          );
     const minimoAplicado = subtotal < minimo;
     const valorEstimado = arredondarValorFinalParaCima(Math.max(minimo, subtotal));
 

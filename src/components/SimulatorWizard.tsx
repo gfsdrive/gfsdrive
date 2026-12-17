@@ -760,6 +760,14 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
   const formatKm = (val: number) =>
     lang === 'pt-BR' ? val.toFixed(1).replace('.', ',').replace(',0', '') : val.toFixed(1).replace('.0', '');
 
+  const formatTempo = (horas: number) => {
+    const total = Math.round(horas * 60);
+    const h = Math.floor(total / 60);
+    const m = total % 60;
+    if (h === 0) return `${m} min`;
+    return m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`;
+  };
+
   const formatMoneyDisplay = (val: number) =>
     formatarMoeda(val, lang).replace(' (BRL)', '');
 
@@ -921,7 +929,15 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
 
               {activeCalculation.detalhamento.valorPrimeiraHora > 0 && (
                 <div className="py-2 flex items-baseline justify-between gap-3">
-                  <dt className="text-[#E6E6E6]/85">{t('simulator.breakdown.firstHour')}</dt>
+                  <dt className="text-[#E6E6E6]/85">
+                    {t(
+                      activeCalculation.detalhamento.regraKey === 'passeio' ||
+                        activeCalculation.detalhamento.regraKey === 'viagem'
+                        ? 'simulator.breakdown.workTimePV'
+                        : 'simulator.breakdown.workTime',
+                      { tempo: formatTempo(activeCalculation.detalhamento.horasTotais) }
+                    )}
+                  </dt>
                   <dd className="font-medium text-white whitespace-nowrap">
                     {formatMoneyDisplay(activeCalculation.detalhamento.valorPrimeiraHora)}
                   </dd>

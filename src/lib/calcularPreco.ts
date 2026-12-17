@@ -301,11 +301,10 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
   const faixa: 'baixa' | 'alta' = infoInicio.isAltaDemanda ? 'alta' : 'baixa';
   const noturno = infoInicio.isNoturno;
 
-  // Valores base da dinâmica (sem o acréscimo noturno, que é somado à parte)
+  // Valores base da dinâmica (o acréscimo noturno é somado à parte)
   const kmBase = PRECOS.km[tipoDia][faixa];
-  const horaBase = PRECOS.hora[tipoDia][faixa];
-  const pctNoturnoKm = noturno ? PRECOS.noturno.acrescimoKm[tipoDia] : 0;
-  const pctNoturnoHora = noturno ? PRECOS.noturno.acrescimoHora[tipoDia] : 0;
+  const horaBase = PRECOS.hora[tipoDia];
+  const pctNoturno = noturno ? PRECOS.noturno.acrescimo[tipoDia] : 0;
 
   const alertas: AlertaSimulacao[] = [];
   let bloqueadoAntecedencia = false;
@@ -403,25 +402,22 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
 
   const sucesso = !bloqueadoAntecedencia;
   const valorDeslocamento = Number((deslocamentoExcedenteKm * kmBase).toFixed(2));
-  const pctNoturnoExibicao = Math.round(pctNoturnoKm * 100);
+  const pctNoturnoExibicao = Math.round(pctNoturno * 100);
 
-  // 1) TRANSPORTE AGENDADO: km do trajeto + deslocamento (+ acréscimo se passar de 1h), com valor mínimo
+  // Tempo trabalhado em quartos de hora (arredonda para o quarto mais próximo)
+  const fr = PRECOS.fracaoMinutos;
+  const minutosCobrados = Math.round(duracaoMin / fr) * fr;
+  const horasTotais = Number((minutosCobrados / 60).toFixed(2));
+
+  // 1) TRANSPORTE AGENDADO: km do trajeto + hora trabalhada + deslocamento, com valor mínimo
   if (input.servicoId === 'transporte_agendado') {
     const km = Math.max(0, input.distanciaTrechoKm);
     const valorTrajetoKm = Number((km * kmBase).toFixed(2));
-    const horasExcedentes =
-      duracaoMin > 60 ? Math.ceil((duracaoMin - 60) / 60) : 0;
-    const valorAcrescimoTempoTransporte = Number(
-      (horasExcedentes * PRECOS.transporteAcimaDeUmaHora.percentualDaHora * horaBase).toFixed(2)
-    );
+    const valorTempo = Number(((minutosCobrados / 60) * horaBase).toFixed(2));
     const valorAdicionalNoturno = Number(
-      (
-        (valorTrajetoKm + valorDeslocamento) * pctNoturnoKm +
-        valorAcrescimoTempoTransporte * pctNoturnoHora
-      ).toFixed(2)
+      ((valorTrajetoKm + valorTempo + valorDeslocamento) * pctNoturno).toFixed(2)
     );
-    const subtotal =
-      valorTrajetoKm + valorDeslocamento + valorAcrescimoTempoTransporte + valorAdicionalNoturno;
+    const subtotal = valorTrajetoKm + valorTempo + valorDeslocamento + valorAdicionalNoturno;
     const minimo =
       infoInicio.isEspecial || noturno ? PRECOS.minimo.especialOuNoturno : PRECOS.minimo.util;
     const minimoAplicado = subtotal < minimo;
@@ -436,8 +432,8 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
         kmCobradosTrajeto: km,
         valorKmUnitario: kmBase,
         valorTrajetoKm,
-        horasTotais: Number((duracaoMin / 60).toFixed(2)),
-        valorAcrescimoTempoTransporte,
+        horasTotais,
+        valorPrimeiraHora: valorTempo,
         valorDeslocamento,
         percentualNoturnoAplicado: pctNoturnoExibicao,
         valorAdicionalNoturno,
@@ -448,24 +444,9 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
     );
   }
 
-  // Tempo (Compromisso, Melhor Idade, Corporativo, Passeios e Viagens)
-  const minutosCobrados = Math.max(PRECOS.tempoMinimoMinutos, duracaoMin);
-  const blocosAdicionais = Math.ceil(
-    Math.max(0, minutosCobrados - PRECOS.tempoMinimoMinutos) / PRECOS.fracaoMinutos
-  );
-  const valorPrimeiraHora = horaBase;
-  const valorTempoAdicional = Number(
-    (blocosAdicionais * horaBase * PRECOS.fracaoDoValorHora).toFixed(2)
-  );
-  const valorTempo = valorPrimeiraHora + valorTempoAdicional;
-  const horasTotais = Number((minutosCobrados / 60).toFixed(2));
-
-  // 5) PASSEIOS E VIAGENS: hora trabalhada + km percorrido, com acréscimo fora do horário 06h às 18h
+  // 5) PASSEIOS E VIAGENS: km da tabela + 40% da hora por hora trabalhada; acréscimo fora das 06h às 18h
   if (input.servicoId === 'passeios_viagens') {
     const pv = PRECOS.passeiosViagens;
-    const horaPV = pv.hora[tipoDia];
-    const kmPV = pv.km[tipoDia];
-
     const kmIdaVoltaBase = Math.max(0, input.distanciaIdaVoltaKm ?? input.distanciaTrechoKm * 2);
     const aplicarMargem = input.aplicarMargemPasseio !== false;
     const kmComMargem = aplicarMargem
@@ -478,12 +459,9 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
       alertas.push({ tipo: 'viagem_longa', bloqueante: false });
     }
 
-    const valorPrimeiraHoraPV = horaPV;
-    const valorTempoAdicionalPV = Number(
-      (blocosAdicionais * horaPV * PRECOS.fracaoDoValorHora).toFixed(2)
-    );
-    const valorTrajetoKm = Number((kmComMargem * kmPV).toFixed(2));
-    const subtotal = valorPrimeiraHoraPV + valorTempoAdicionalPV + valorTrajetoKm + valorDeslocamento;
+    const valorTempo = Number(((minutosCobrados / 60) * horaBase * pv.percentualDaHora).toFixed(2));
+    const valorTrajetoKm = Number((kmComMargem * kmBase).toFixed(2));
+    const subtotal = valorTempo + valorTrajetoKm + valorDeslocamento;
 
     const inicioHorario = timeStringToMinutes(pv.horario.inicio);
     const fimHorario = timeStringToMinutes(pv.horario.fim);
@@ -492,8 +470,8 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
     const valorAcrescimoFora = Number((subtotal * pctFora).toFixed(2));
     const valorEstimado = arredondarValorFinalParaCima(subtotal + valorAcrescimoFora);
 
-    // Passeios e Viagens não usam a tabela de alta/baixa demanda nem o noturno das 20h
-    const alertasPV = alertas.filter((al) => al.tipo !== 'mudanca_faixa' && al.tipo !== 'noturno');
+    // Passeios e Viagens usam o acréscimo fora do horário (06h às 18h) no lugar do noturno das 20h
+    const alertasPV = alertas.filter((al) => al.tipo !== 'noturno');
     alertas.length = 0;
     alertas.push(...alertasPV);
 
@@ -505,30 +483,26 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
         distanciaConsideradaKm: kmComMargem,
         margemSegurancaKm: margemKm,
         kmCobradosTrajeto: kmComMargem,
-        valorKmUnitario: kmPV,
+        valorKmUnitario: kmBase,
         valorTrajetoKm,
         horasTotais,
-        valorPrimeiraHora: valorPrimeiraHoraPV,
-        blocosAdicionais30Min: blocosAdicionais,
-        valorTempoAdicional: valorTempoAdicionalPV,
+        valorPrimeiraHora: valorTempo,
         valorDeslocamento,
         percentualNoturnoAplicado: Math.round(pctFora * 100),
         valorAdicionalNoturno: valorAcrescimoFora,
         temNoturno: false,
       },
-      false,
+      cruzouFaixas,
       sucesso
     );
   }
 
-  // 2, 3 e 4) COMPROMISSO, MELHOR IDADE, CORPORATIVO
+  // 2, 3 e 4) COMPROMISSO, MELHOR IDADE, CORPORATIVO: km percorrido + hora trabalhada + deslocamento
   const kmIdaVolta = Math.max(0, input.distanciaIdaVoltaKm ?? input.distanciaTrechoKm * 2);
-  const valorKmUnitario = Number(
-    (kmBase * (1 + PRECOS.acrescimoKmServicoPorHora[tipoDia][faixa])).toFixed(4)
-  );
-  const valorTrajetoKm = Number((kmIdaVolta * valorKmUnitario).toFixed(2));
+  const valorTrajetoKm = Number((kmIdaVolta * kmBase).toFixed(2));
+  const valorTempo = Number(((minutosCobrados / 60) * horaBase).toFixed(2));
   const valorAdicionalNoturno = Number(
-    ((valorTrajetoKm + valorDeslocamento) * pctNoturnoKm + valorTempo * pctNoturnoHora).toFixed(2)
+    ((valorTrajetoKm + valorTempo + valorDeslocamento) * pctNoturno).toFixed(2)
   );
   const valorEstimado = arredondarValorFinalParaCima(
     valorTempo + valorTrajetoKm + valorDeslocamento + valorAdicionalNoturno
@@ -541,12 +515,10 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
       distanciaBaseKm: input.distanciaTrechoKm,
       distanciaConsideradaKm: kmIdaVolta,
       kmCobradosTrajeto: kmIdaVolta,
-      valorKmUnitario,
+      valorKmUnitario: kmBase,
       valorTrajetoKm,
       horasTotais,
-      valorPrimeiraHora,
-      blocosAdicionais30Min: blocosAdicionais,
-      valorTempoAdicional,
+      valorPrimeiraHora: valorTempo,
       valorDeslocamento,
       percentualNoturnoAplicado: pctNoturnoExibicao,
       valorAdicionalNoturno,

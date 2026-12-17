@@ -35,22 +35,15 @@ export const PRECOS = {
     especial: { baixa: 3.0, alta: 4.0 },
   },
 
-  /** Valor da hora */
-  hora: {
-    util: { baixa: 45.0, alta: 60.0 },
-    especial: { baixa: 60.0, alta: 80.0 },
-  },
+  /** Valor da hora trabalhada (áudio do Gil, 17/12): igual em qualquer horário */
+  hora: { util: 60.0, especial: 80.0 },
 
-  /** Serviços cobrados por hora: acréscimo sobre o valor do km da dinâmica */
-  acrescimoKmServicoPorHora: {
-    util: { baixa: 0.2, alta: 0.4 },
-    especial: { baixa: 0.3, alta: 0.4 },
-  },
+  /** Tempo cobrado em quartos de hora, arredondado para o quarto mais próximo (17 min = 15; 37 min = 30; 41 min = 45) */
+  fracaoMinutos: 15,
 
-  /** A partir das 20h */
+  /** A partir das 20h: acréscimo sobre o valor total da corrida */
   noturno: {
-    acrescimoKm: { util: 0.3, especial: 0.4 }, // áudio do Gil: 30% dia útil, 40% fim de semana/feriado/greve
-    acrescimoHora: { util: 0.4, especial: 0.3 }, // confirmado: 40% dia útil, 30% fim de semana/feriado/greve
+    acrescimo: { util: 0.3, especial: 0.4 },
   },
 
   /** Valor mínimo do Transporte Agendado */
@@ -58,26 +51,13 @@ export const PRECOS = {
 
   /** Deslocamento do ponto base do Gil até o embarque */
   deslocamento: {
-    enderecoBase: 'Av. Antônio Gil Veloso, 440 - Praia da Costa, Vila Velha - ES',
+    enderecoBase: 'Rodovia do Sol, 2820 - Praia de Itaparica, Vila Velha - ES',
     franquiaKm: 1.5, // carência
   },
 
-  /** Transporte Agendado com trajeto acima de 1 hora: % do valor da hora por hora iniciada além da primeira */
-  transporteAcimaDeUmaHora: { percentualDaHora: 0.4 },
-
-  /** Serviços por hora */
-  tempoMinimoMinutos: 60,
-  /** Após a 1ª hora, cobra por hora cheia iniciada (1h10 = 2 horas) */
-  fracaoMinutos: 60,
-  fracaoDoValorHora: 1,
-
-  /**
-   * Passeios e Viagens: hora trabalhada + km percorrido (sem tabela de alta/baixa demanda).
-   * Fora do horário 06:00 às 18:00: acréscimo sobre o valor total.
-   */
+  /** Passeios e Viagens: km da tabela (pela faixa do horário) + 40% do valor da hora por hora trabalhada */
   passeiosViagens: {
-    hora: { util: 60.0, especial: 80.0 },
-    km: { util: 3.0, especial: 4.0 },
+    percentualDaHora: 0.4,
     horario: { inicio: '06:00', fim: '18:00' },
     acrescimoForaHorario: { util: 0.3, especial: 0.4 },
   },
@@ -91,4 +71,4 @@ export const PRECOS = {
 
 /** Menor valor por km e por hora (usado no "a partir de") */
 export const PRECO_A_PARTIR_KM = PRECOS.km.util.baixa;
-export const PRECO_A_PARTIR_HORA = PRECOS.hora.util.baixa;
+export const PRECO_A_PARTIR_HORA = PRECOS.hora.util;

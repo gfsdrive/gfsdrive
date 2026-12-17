@@ -104,7 +104,7 @@ export function montarMensagemWhatsApp(payload: AgendamentoPayload): string {
     }
     if (d.valorPrimeiraHora > 0) {
       linhasDetalhamento.push(
-        `- ${t('simulator.breakdown.firstHour')}: ${fmtMoneyClean(d.valorPrimeiraHora, lang)}`
+        `- ${t(d.regraKey === 'passeio' || d.regraKey === 'viagem' ? 'simulator.breakdown.workTimePV' : 'simulator.breakdown.workTime', { tempo: `${Math.round(d.horasTotais * 60)} min` })}: ${fmtMoneyClean(d.valorPrimeiraHora, lang)}`
       );
     }
     if (d.blocosAdicionais30Min > 0) {

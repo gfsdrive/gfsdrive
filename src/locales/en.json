@@ -276,7 +276,9 @@
       "totalEstimated": "Estimated total",
       "longTrip": "Ride longer than 1 hour",
       "minimumApplied": "Minimum fare applied",
-      "outsideHoursSurcharge": "Outside-hours surcharge (6 AM to 6 PM)"
+      "outsideHoursSurcharge": "Outside-hours surcharge (6 AM to 6 PM)",
+      "workTime": "Working time ({{tempo}})",
+      "workTimePV": "Working time ({{tempo}}, 40% of the hourly rate)"
     },
     "changeSchedule": "Change schedule",
     "continueToBook": "Next step",
@@ -348,10 +350,10 @@
       "pernoite": "Custom quote for overnight trip",
       "madrugada": "Late-night service: price to be confirmed by Gil",
       "tabela_indisponivel": "Weekend or holiday quote confirmed via WhatsApp",
-      "transporte_agendado": "Scheduled Ride (one way: distance + pickup travel, with minimum fare)",
-      "passeio": "Day trip (hours worked + distance; surcharge outside 6 AM to 6 PM)",
-      "viagem": "Trip (hours worked + distance; surcharge outside 6 AM to 6 PM)",
-      "compromisso": "Round trip with wait time (distance + hours worked + pickup travel)"
+      "transporte_agendado": "Scheduled Ride (distance + working time + pickup travel, with a minimum fare)",
+      "passeio": "Day trip (distance + 40% of the hourly rate; surcharge outside 6am to 6pm)",
+      "viagem": "Trip (distance + 40% of the hourly rate; surcharge outside 6am to 6pm)",
+      "compromisso": "Distance + working time + pickup travel"
     },
     "bands": {
       "dia_util_baixa": "Weekday, standard hours",

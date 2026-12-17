@@ -68,7 +68,9 @@ export type FaixaKey =
   | 'dia_util_baixa'
   | 'dia_util_alta'
   | 'especial_baixa'
-  | 'especial_alta';
+  | 'especial_alta'
+  | 'dia_util_madrugada'
+  | 'especial_madrugada';
 
 export interface DetalhamentoCalculo {
   regraKey: RegraKey;
@@ -148,7 +150,7 @@ export function isFimDeSemanaOuFeriado(dateStr: string): {
   return { especial: false };
 }
 
-export type BandKind = 'sem_atendimento' | 'baixa' | 'alta' | 'alta_noturna';
+export type BandKind = 'sem_atendimento' | 'madrugada' | 'baixa' | 'alta' | 'alta_noturna';
 
 function dentroDe(normalized: number, faixas: readonly (readonly [string, string])[]): boolean {
   return faixas.some(([ini, fim]) => {
@@ -161,6 +163,7 @@ function dentroDe(normalized: number, faixas: readonly (readonly [string, string
 export function getBandAtMinute(minuteOfDay: number): BandKind {
   const normalized = ((minuteOfDay % 1440) + 1440) % 1440;
   if (dentroDe(normalized, PRECOS.faixas.semAtendimentoSimulador)) return 'sem_atendimento';
+  if (dentroDe(normalized, PRECOS.faixas.madrugada)) return 'madrugada';
   const nightStart = timeStringToMinutes(PRECOS.faixas.noturno.inicio);
   const nightEnd = timeStringToMinutes(PRECOS.faixas.noturno.fim);
   if (normalized >= nightStart && normalized <= nightEnd) return 'alta_noturna';
@@ -210,7 +213,9 @@ export function getDinamicaMomento(
 function resolverFaixaKey(params: {
   isEspecial: boolean;
   isAltaDemanda: boolean;
+  isMadrugada: boolean;
 }): FaixaKey {
+  if (params.isMadrugada) return params.isEspecial ? 'especial_madrugada' : 'dia_util_madrugada';
   if (params.isEspecial) {
     return params.isAltaDemanda ? 'especial_alta' : 'especial_baixa';
   }
@@ -300,7 +305,8 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
   const infoInicio = getDinamicaMomento(input.dataSaida, startMin);
 
   const tipoDia: 'util' | 'especial' = infoInicio.isEspecial ? 'especial' : 'util';
-  const faixa: 'baixa' | 'alta' = infoInicio.isAltaDemanda ? 'alta' : 'baixa';
+  const faixa: 'baixa' | 'alta' | 'madrugada' =
+    infoInicio.band === 'madrugada' ? 'madrugada' : infoInicio.isAltaDemanda ? 'alta' : 'baixa';
   const noturno = infoInicio.isNoturno;
 
   // Valores base da dinâmica (o acréscimo noturno é somado à parte)
@@ -329,6 +335,7 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
   const faixaKey = resolverFaixaKey({
     isEspecial: infoInicio.isEspecial,
     isAltaDemanda: infoInicio.isAltaDemanda,
+    isMadrugada: infoInicio.band === 'madrugada',
   });
 
   const deslocamentoBaseKm = Math.max(0, input.deslocamentoKm ?? 0);
@@ -420,8 +427,9 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
       ((valorTrajetoKm + valorTempo + valorDeslocamento) * pctNoturno).toFixed(2)
     );
     const subtotal = valorTrajetoKm + valorTempo + valorDeslocamento + valorAdicionalNoturno;
-    const minimo =
-      infoInicio.isEspecial || noturno ? PRECOS.minimo.especialOuNoturno : PRECOS.minimo.util;
+    const minimo = Number(
+      ((infoInicio.isEspecial ? PRECOS.minimo.especial : PRECOS.minimo.util) * (1 + pctNoturno)).toFixed(2)
+    );
     const minimoAplicado = subtotal < minimo;
     const valorEstimado = arredondarValorFinalParaCima(Math.max(minimo, subtotal));
 

@@ -25,14 +25,16 @@ export const PRECOS = {
       ['14:30', '17:29'],
     ] as [string, string][],
     noturno: { inicio: '20:00', fim: '23:59' },
-    /** Madrugada: o simulador não calcula; o pedido vai para a agenda como "valor a confirmar". */
-    semAtendimentoSimulador: [['00:00', '05:59']] as [string, string][],
+    /** Madrugada (áudio do Gil): "altíssima dinâmica", com valor do km próprio */
+    madrugada: [['00:00', '05:59']] as [string, string][],
+    /** Horários em que o simulador não calcula (nenhum por enquanto) */
+    semAtendimentoSimulador: [] as [string, string][],
   },
 
   /** Valor por km */
   km: {
-    util: { baixa: 2.5, alta: 3.0 },
-    especial: { baixa: 3.0, alta: 4.0 },
+    util: { baixa: 2.5, alta: 3.0, madrugada: 3.5 },
+    especial: { baixa: 3.0, alta: 4.0, madrugada: 4.5 },
   },
 
   /** Valor da hora trabalhada (áudio do Gil, 17/12): igual em qualquer horário */
@@ -46,8 +48,8 @@ export const PRECOS = {
     acrescimo: { util: 0.3, especial: 0.4 },
   },
 
-  /** Valor mínimo do Transporte Agendado */
-  minimo: { util: 15.0, especialOuNoturno: 20.0 },
+  /** Valor mínimo do Transporte Agendado (após 20h, soma o acréscimo noturno) */
+  minimo: { util: 15.0, especial: 20.0 },
 
   /** Deslocamento do ponto base do Gil até o embarque */
   deslocamento: {

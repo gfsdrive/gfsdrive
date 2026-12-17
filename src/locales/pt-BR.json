@@ -360,7 +360,9 @@
       "dia_util_alta": "Dia útil, horário de pico",
       "especial_baixa": "Fim de semana ou feriado, horário tranquilo",
       "especial_alta": "Fim de semana ou feriado, horário de pico",
-      "nightSuffix": ", após as 20h (acréscimo noturno)"
+      "nightSuffix": ", após as 20h (acréscimo noturno)",
+      "dia_util_madrugada": "Dia útil, madrugada (00h às 05h59)",
+      "especial_madrugada": "Fim de semana ou feriado, madrugada (00h às 05h59)"
     },
     "summary": {
       "title": "Ticket de simulação",

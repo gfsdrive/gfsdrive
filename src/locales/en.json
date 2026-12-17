@@ -360,7 +360,9 @@
       "dia_util_alta": "Weekday, peak hours",
       "especial_baixa": "Weekend or holiday, standard hours",
       "especial_alta": "Weekend or holiday, peak hours",
-      "nightSuffix": ", after 8 PM (night surcharge)"
+      "nightSuffix": ", after 8 PM (night surcharge)",
+      "dia_util_madrugada": "Weekday, overnight (midnight to 5:59am)",
+      "especial_madrugada": "Weekend or holiday, overnight (midnight to 5:59am)"
     },
     "summary": {
       "title": "Quote ticket",

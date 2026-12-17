@@ -102,4 +102,18 @@ for (const [fim, valor] of [['10:17', 15], ['10:37', 30], ['10:41', 45]] as cons
   assert.equal(r.detalhamento.valorPrimeiraHora, valor);
 }
 
+// 16. Deslocamento só por km no Compromisso (base a 5,5 km, 15 min): 4 km x 2,50 = 10; 12 km + 1h: 30 + 60 + 10 = R$ 100,00
+{
+  const r = calcularPreco({ servicoId: 'compromisso', distanciaTrechoKm: 6, distanciaIdaVoltaKm: 12, deslocamentoKm: 5.5, duracaoBaseMin: 15, dataSaida: '2026-11-24', horaSaida: '10:00', horaRetorno: '11:00', agora: AGORA_REF });
+  assert.equal(r.detalhamento.valorDeslocamento, 10);
+  assert.equal(r.valorEstimado, 100);
+}
+// 17. Deslocamento no Passeio: km + 40% da hora pelo tempo (base a 5,5 km em 22 min; cobra 4/5,5 = 16 min = 15 min)
+//     10 + 0,25 x 60 x 40% (6) = 16; passeio terça 10:00 às 16:00, 80 km: 364 + 16 = R$ 380,00
+{
+  const r = calcularPreco({ servicoId: 'passeios_viagens', distanciaTrechoKm: 40, distanciaIdaVoltaKm: 80, deslocamentoKm: 5.5, duracaoBaseMin: 22, dataSaida: '2026-11-24', horaSaida: '10:00', horaRetorno: '16:00', agora: AGORA_REF });
+  assert.equal(r.detalhamento.valorDeslocamento, 16);
+  assert.equal(r.valorEstimado, 380);
+}
+
 console.log('Todos os testes de preço passaram.');

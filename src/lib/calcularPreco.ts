@@ -35,6 +35,8 @@ export interface CalculoInput {
   horaRetorno?: string;
   retornoOutroDia?: boolean;
   duracaoDeslocamentoMin?: number;
+  /** Tempo (Maps) da base do Gil até o embarque */
+  duracaoBaseMin?: number;
   aplicarMargemPasseio?: boolean;
   agora?: Date;
 }
@@ -461,7 +463,15 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
 
     const valorTempo = Number(((minutosCobrados / 60) * horaBase * pv.percentualDaHora).toFixed(2));
     const valorTrajetoKm = Number((kmComMargem * kmBase).toFixed(2));
-    const subtotal = valorTempo + valorTrajetoKm + valorDeslocamento;
+    // Deslocamento em Passeios e Viagens: km + 40% da hora pelo tempo do deslocamento cobrado (após a carência)
+    const minDeslocCobrado =
+      deslocamentoBaseKm > 0 && deslocamentoExcedenteKm > 0
+        ? Math.round(((input.duracaoBaseMin ?? 0) * (deslocamentoExcedenteKm / deslocamentoBaseKm)) / fr) * fr
+        : 0;
+    const valorDeslocamentoPV = Number(
+      (valorDeslocamento + (minDeslocCobrado / 60) * horaBase * pv.percentualDaHora).toFixed(2)
+    );
+    const subtotal = valorTempo + valorTrajetoKm + valorDeslocamentoPV;
 
     const inicioHorario = timeStringToMinutes(pv.horario.inicio);
     const fimHorario = timeStringToMinutes(pv.horario.fim);
@@ -487,7 +497,7 @@ export function calcularPreco(input: CalculoInput): CalculoResultado {
         valorTrajetoKm,
         horasTotais,
         valorPrimeiraHora: valorTempo,
-        valorDeslocamento,
+        valorDeslocamento: valorDeslocamentoPV,
         percentualNoturnoAplicado: Math.round(pctFora * 100),
         valorAdicionalNoturno: valorAcrescimoFora,
         temNoturno: false,

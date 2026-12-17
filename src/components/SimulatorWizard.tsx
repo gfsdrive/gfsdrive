@@ -127,6 +127,7 @@ interface RouteComputeTriggerProps {
     roundTripKm: number;
     displacementKm: number;
     oneWayDurationMin: number;
+    displacementMin: number;
   }) => void;
   onError: () => void;
 }
@@ -206,17 +207,20 @@ const MapsRouteCalculatorBridge: React.FC<RouteComputeTriggerProps> = ({
         }
 
         let displacementKm = 0;
+        let displacementMin = 0;
         if (isEnderecoBaseConfigurado()) {
           try {
             const dispRes = await (routesLib.Route as any).computeRoutes({
               origin: PRECOS.deslocamento.enderecoBase,
               destination: origin,
               travelMode: 'DRIVING',
-              fields: ['distanceMeters'],
+              fields: ['distanceMeters', 'durationMillis'],
             });
             const dispMeters = dispRes?.routes?.[0]?.distanceMeters;
             if (typeof dispMeters !== 'number') throw new Error('sem rota de deslocamento');
             displacementKm = Number((dispMeters / 1000).toFixed(1));
+            const dispMs = dispRes?.routes?.[0]?.durationMillis;
+            displacementMin = typeof dispMs === 'number' ? Math.round(dispMs / 60000) : 0;
           } catch {
             // Deslocamento sempre do Google Maps: sem rota, não calcula o valor
             if (!cancelled) {
@@ -229,7 +233,7 @@ const MapsRouteCalculatorBridge: React.FC<RouteComputeTriggerProps> = ({
 
         if (!cancelled) {
           window.clearTimeout(timeoutId);
-          onResult({ oneWayKm, roundTripKm, displacementKm, oneWayDurationMin });
+          onResult({ oneWayKm, roundTripKm, displacementKm, displacementMin, oneWayDurationMin });
         }
       } catch (err) {
         if (isQuotaError(err)) {
@@ -348,6 +352,7 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
     });
   }, [i18n.language, t]);
   const emailCliente = '';
+  const [duracaoBaseMin, setDuracaoBaseMin] = useState(0);
   const [consentimento, setConsentimento] = useState<boolean>(false);
   const [honeypot, setHoneypot] = useState<string>('');
   const [enviando, setEnviando] = useState<boolean>(false);
@@ -464,6 +469,7 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
         distanciaTrechoKm,
         distanciaIdaVoltaKm: servicoAtual.idaEVolta ? distanciaIdaVoltaKm : undefined,
         deslocamentoKm,
+        duracaoBaseMin,
         dataSaida,
         horaSaida,
         horaRetorno: servicoAtual.temRetorno ? horaRetorno : undefined,
@@ -487,6 +493,7 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
     distanciaTrechoKm,
     distanciaIdaVoltaKm,
     deslocamentoKm,
+    duracaoBaseMin,
     duracaoDeslocamentoMin,
     dataSaida,
     horaSaida,
@@ -510,12 +517,14 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
       roundTripKm: number;
       displacementKm: number;
       oneWayDurationMin: number;
+      displacementMin: number;
     }) => {
       setCalculandoRota(false);
       setErroRotaMaps(false);
       setDistanciaTrechoKm(data.oneWayKm);
       setDistanciaIdaVoltaKm(data.roundTripKm);
       setDeslocamentoKm(data.displacementKm);
+      setDuracaoBaseMin(data.displacementMin);
       setDuracaoDeslocamentoMin(data.oneWayDurationMin);
 
       const res = calcularPreco({
@@ -523,6 +532,7 @@ export const SimulatorWizard: React.FC<SimulatorWizardProps> = ({
         distanciaTrechoKm: data.oneWayKm,
         distanciaIdaVoltaKm: servicoAtual.idaEVolta ? data.roundTripKm : undefined,
         deslocamentoKm: data.displacementKm,
+        duracaoBaseMin: data.displacementMin,
         dataSaida,
         horaSaida,
         horaRetorno: servicoAtual.temRetorno ? horaRetorno : undefined,
